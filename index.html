@@ -18,39 +18,60 @@
     <link rel="stylesheet" href="static/css/learn.css">
     <link rel="stylesheet" href="static/css/dashboard.css">
 
-    <!-- Unified Custom Design System: Deep Ocean Slate, Rich Midnight Wine, Deep Pine Emerald & Orchid Rose -->
+    <!-- Refined Design System: Slate Blue Dominant, Deep Teal Structures, Burgundy Highlights & Rose Accents -->
     <style>
         :root {
+            /* 1. Dominant Background (~45%): Slate Blue */
             --bg-main: #2F4454;
             --bg-base: #2F4454;
-            --bg-card: #2E151B;
-            --bg-surface: #2E151B;
+
+            /* 2. Navigation & Structural Surfaces (~25%): Deep Teal */
+            --bg-structural: #1C3334;
             --bg-elevated: #1C3334;
-            --bg-input: #1C3334;
+            --bg-card: #1C3334;
+            --bg-surface: #1C3334;
+            --bg-input: #152728;
             --bg-canvas: #16222A;
 
-            --primary: #DA7B93;
-            --secondary: #376E6F;
-            --accent-primary: #DA7B93;
-            --accent-secondary: #376E6F;
-            --accent-amber: #F59E0B;
-            --accent-rose: #FF4757;
-            --accent-emerald: #2ED573;
-            --accent-blue: #38BDF8;
+            /* 3. Selected Cards, Modals & Important Sections (~15%): Deep Burgundy */
+            --bg-card-selected: #2E151B;
+            --bg-burgundy: #2E151B;
 
+            /* 4. Secondary Actions, Subtle Borders & Indicators (~10%): Muted Teal */
+            --secondary: #376E6F;
+            --accent-secondary: #376E6F;
+            --border: rgba(55, 110, 111, 0.35);
+            --border-subtle: rgba(55, 110, 111, 0.35);
+            --border-strong: #376E6F;
+
+            /* 5. Small Highlights & Active Indicators (~5% Sparingly): Rose Pink */
+            --primary: #DA7B93;
+            --accent-primary: #DA7B93;
+            --accent-cyan: #DA7B93;
+
+            /* Visualizer Functional States */
+            --accent-amber: #F59E0B;   /* Active comparison */
+            --accent-rose: #FF4757;    /* Active swap/write */
+            --accent-emerald: #2ED573; /* Completed / Sorted */
+
+            /* Typography & High Contrast */
             --text-primary: #FFFFFF;
             --text-secondary: #E5D7CA;
             --text-muted: #9EABB4;
+            --text-on-rose: #122023;
 
-            --border: rgba(218, 123, 147, 0.28);
-            --border-subtle: rgba(218, 123, 147, 0.22);
-            --border-strong: rgba(218, 123, 147, 0.48);
+            /* Typography Scale with Appropriate Fallbacks */
+            --font-main: 'Garnet', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-heading: 'Garnet', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'Fira Code', monospace;
 
-            --font-main: 'Garnet', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --font-heading: 'Garnet', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
-
-            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.38);
+            /* Premium Consistent Radius & Subtle Shadows (no heavy glows) */
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.25);
+            --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.3);
         }
 
         body {
@@ -73,6 +94,7 @@
             font-family: var(--font-heading);
             color: #FFFFFF !important;
             font-weight: 700;
+            letter-spacing: -0.015em;
         }
 
         p, li, label,
@@ -85,7 +107,7 @@
             color: #E5D7CA !important;
         }
 
-        /* High-contrast status accents */
+        /* Functional state text accents */
         .text-cyan { color: #DA7B93 !important; }
         .text-indigo { color: #DA7B93 !important; }
         .text-emerald, .text-success { color: #2ED573 !important; }
@@ -93,7 +115,7 @@
         .text-rose, .text-error { color: #FF4757 !important; }
         .text-purple { color: #C084FC !important; }
 
-        /* Main application views */
+        /* Dominant Background (Slate Blue ~45%) */
         .app-view,
         main,
         .page-content,
@@ -107,114 +129,150 @@
             background-color: #2F4454 !important;
         }
 
-        /* Cards, panels, navigation and modal surfaces */
+        /* Generous Spacing for Executive Breathing Room */
+        .app-view {
+            padding: 36px 24px;
+        }
+
+        .landing-container {
+            gap: 72px;
+            padding-bottom: 56px;
+        }
+
+        .hero-section {
+            padding: 40px 0 28px 0;
+            gap: 48px;
+        }
+
+        .landing-section {
+            margin-top: 16px;
+        }
+
+        /* Structural Elements & Standard Cards (Deep Teal ~25%) */
+        .app-navbar {
+            background-color: #1C3334 !important;
+            border-bottom: 1px solid rgba(55, 110, 111, 0.4) !important;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .app-footer {
+            background-color: #1C3334 !important;
+            border-top: 1px solid rgba(55, 110, 111, 0.4) !important;
+        }
+
         .card,
-        .app-navbar,
         .hero-preview-card,
         .landing-cat-card,
         .pipeline-card,
         .visualizer-stage-card,
         .code-viewer-panel,
         .theory-overview-panel,
+        .compare-top-header,
         .compare-item-card,
         .compare-chart-card,
         .dash-section-card,
         .dash-stat-card,
-        .modal-dialog,
         .workspace-user-input-card,
         .learn-sidebar,
         .learn-chapter,
-        .theory-card-box,
-        .quiz-summary-card,
-        .quiz-explanation-box {
-            background-color: #2E151B !important;
+        .theory-card-box {
+            background-color: #1C3334 !important;
             border: 1px solid var(--border) !important;
-            border-radius: 14px;
+            border-radius: var(--radius-lg);
             box-shadow: var(--shadow-card);
         }
 
-        .app-navbar {
-            background-color: #2E151B !important;
-            border-bottom: 1px solid var(--border-strong) !important;
-        }
-
-        .app-footer {
-            background-color: #2E151B !important;
-            border-top: 1px solid var(--border) !important;
-        }
-
-        /* Elevated bars & toolbars */
+        /* Elevated structural bars */
         .workspace-step-banner,
         .workspace-metrics-strip,
+        .workspace-playback-bar,
         .compare-item-header,
         .compare-item-metrics,
         .compare-color-legend-card,
         .hero-preview-header,
         .modal-header,
         .modal-footer {
-            background-color: #1C3334 !important;
+            background-color: rgba(21, 39, 40, 0.85) !important;
             border-color: var(--border) !important;
         }
 
-        /* High-contrast canvas stage */
+        /* Selected Cards, Modals & Important Sections (Deep Burgundy ~15%) */
+        .modal-dialog,
+        .card.selected,
+        .card-selected,
+        .compare-item-card.winner,
+        .compare-verdict-card,
+        .perf-verdict-box,
+        .quiz-summary-card,
+        .quiz-explanation-box,
+        .learn-chapter.active {
+            background-color: #2E151B !important;
+            border: 1px solid rgba(218, 123, 147, 0.45) !important;
+            box-shadow: var(--shadow-elevated);
+        }
+
+        /* Canvas Stage: Deep Clean Slate with Subtle Border */
         .stage-canvas-wrapper,
         .compare-canvas-wrap,
         .hero-canvas-wrap {
             background-color: #16222A !important;
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border);
         }
 
-        /* Primary action button with vibrant orchid gradient */
+        /* Primary Button: Rose Pink (~5% sparingly) with Dark Text for WCAG AAA Contrast */
         .primary-button,
         .btn-primary {
-            background: linear-gradient(135deg, #DA7B93 0%, #B8506C 100%) !important;
-            color: #FFFFFF !important;
-            border: 1px solid rgba(255, 255, 255, 0.25) !important;
-            box-shadow: 0 4px 14px rgba(218, 123, 147, 0.4) !important;
-            border-radius: 9px;
-            font-weight: 600;
-            padding: 8px 18px;
+            background-color: #DA7B93 !important;
+            color: #122023 !important;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            box-shadow: var(--shadow-subtle) !important;
+            border-radius: var(--radius-md);
+            padding: 9px 18px;
             transition: all 0.2s ease;
         }
 
         .primary-button:hover,
         .btn-primary:hover {
-            background: linear-gradient(135deg, #E68FA6 0%, #C95D7A 100%) !important;
-            box-shadow: 0 6px 18px rgba(218, 123, 147, 0.55) !important;
+            background-color: #E2889E !important;
+            color: #122023 !important;
+            box-shadow: var(--shadow-card) !important;
             transform: translateY(-1px);
         }
 
-        /* Secondary action button with seafoam sage teal */
+        /* Secondary Button: Muted Teal (~10%) with Crisp White Text */
         .secondary-button,
         .btn-secondary {
-            background: #376E6F !important;
+            background-color: #376E6F !important;
             color: #FFFFFF !important;
-            border: 1px solid #1C3334 !important;
-            border-radius: 9px;
+            border: 1px solid rgba(28, 51, 52, 0.6) !important;
+            border-radius: var(--radius-md);
             font-weight: 600;
-            padding: 8px 16px;
+            padding: 9px 16px;
+            box-shadow: var(--shadow-subtle);
             transition: all 0.2s ease;
         }
 
         .secondary-button:hover,
         .btn-secondary:hover {
-            background: #438485 !important;
-            border-color: #DA7B93 !important;
+            background-color: #438485 !important;
+            border-color: #376E6F !important;
             transform: translateY(-1px);
         }
 
-        /* Outline button with crisp rose border */
+        /* Outline Button: Clean Subtle Border */
         .btn-outline {
             background: transparent !important;
-            color: #DA7B93 !important;
-            border: 1px solid #DA7B93 !important;
-            border-radius: 9px;
+            color: #E5D7CA !important;
+            border: 1px solid #376E6F !important;
+            border-radius: var(--radius-md);
             font-weight: 600;
             transition: all 0.2s ease;
         }
 
         .btn-outline:hover {
-            background: rgba(218, 123, 147, 0.2) !important;
+            background: rgba(55, 110, 111, 0.2) !important;
+            border-color: #DA7B93 !important;
             color: #FFFFFF !important;
             transform: translateY(-1px);
         }
@@ -227,23 +285,23 @@
 
         .nav-link:hover {
             color: #FFFFFF !important;
-            background-color: #1C3334 !important;
+            background-color: rgba(55, 110, 111, 0.25) !important;
         }
 
         .nav-link.active {
             color: #FFFFFF !important;
-            background-color: #1C3334 !important;
-            border: 1px solid #DA7B93 !important;
+            background-color: rgba(55, 110, 111, 0.35) !important;
+            border-bottom: 2px solid #DA7B93 !important;
         }
 
         /* Form Controls */
         input, select, textarea,
         .form-input, .form-select, .form-textarea,
         .user-input-field {
-            background-color: #1C3334 !important;
+            background-color: #152728 !important;
             color: #FFFFFF !important;
-            border: 1px solid var(--border-strong) !important;
-            border-radius: 8px;
+            border: 1px solid #376E6F !important;
+            border-radius: var(--radius-md);
         }
 
         input::placeholder, textarea::placeholder {
@@ -253,10 +311,10 @@
         input:focus, select:focus, textarea:focus,
         .user-input-field:focus {
             border-color: #DA7B93 !important;
-            box-shadow: 0 0 0 2px rgba(218, 123, 147, 0.35) !important;
+            box-shadow: 0 0 0 2px rgba(218, 123, 147, 0.3) !important;
         }
 
-        /* Custom Scrollbars */
+        /* Refined Custom Scrollbars */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -277,7 +335,7 @@
 
         ::selection {
             background: #DA7B93;
-            color: #FFFFFF;
+            color: #122023;
         }
     </style>
 </head>

@@ -9,8 +9,8 @@
 }
 
 .compare-top-header {
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
+    background: var(--bg-structural);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     padding: 20px 24px;
     display: flex;
@@ -30,7 +30,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--bg-elevated);
+    background: rgba(21, 39, 40, 0.7);
     border: 1px solid var(--border-subtle);
     padding: 6px 14px;
     border-radius: var(--radius-pill);
@@ -46,11 +46,10 @@
 }
 
 .compare-select-chip.active {
-    background: rgba(218, 123, 147, 0.25);
+    background: rgba(55, 110, 111, 0.35);
     border-color: var(--accent-primary);
     color: #ffffff;
     font-weight: 600;
-    box-shadow: 0 0 10px rgba(218, 123, 147, 0.25);
 }
 
 /* Canvases Grid */
@@ -60,18 +59,25 @@
 }
 
 .compare-item-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
+    background: var(--bg-structural);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-card);
+    transition: all var(--transition-fast);
+}
+
+/* Selected / winning cards use rich deep burgundy */
+.compare-item-card.selected, .compare-item-card.winner {
+    background: var(--bg-card-selected);
+    border-color: rgba(218, 123, 147, 0.4);
 }
 
 .compare-item-header {
     padding: 12px 18px;
-    background: var(--bg-elevated);
+    background: rgba(21, 39, 40, 0.8);
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
@@ -98,7 +104,7 @@
     font-weight: 600;
 }
 
-.badge-running { background: rgba(218, 123, 147, 0.16); color: var(--accent-primary); border: 1px solid rgba(218, 123, 147, 0.35); }
+.badge-running { background: rgba(55, 110, 111, 0.35); color: #E5D7CA; border: 1px solid var(--border-subtle); }
 .badge-success { background: rgba(46, 213, 115, 0.16); color: var(--accent-emerald); border: 1px solid rgba(46, 213, 115, 0.35); }
 
 .compare-canvas-wrap {
@@ -115,7 +121,7 @@
 .compare-item-metrics {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    background: var(--bg-elevated);
+    background: rgba(21, 39, 40, 0.8);
     border-top: 1px solid var(--border-subtle);
 }
 
@@ -133,7 +139,7 @@
 
 .metric-mini-label {
     font-size: 0.68rem;
-    color: var(--accent-primary);
+    color: var(--text-muted);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -167,8 +173,8 @@
    ========================================================================== */
 /* Color Specifications Bar for Multi-Algorithm Comparison */
 .compare-color-legend-card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
+    background: var(--bg-structural);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     padding: 12px 20px;
     display: flex;
@@ -177,7 +183,7 @@
     gap: 16px;
     flex-wrap: wrap;
     margin-bottom: 16px;
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--shadow-subtle);
 }
 
 .legend-header-title {
@@ -203,7 +209,7 @@
     gap: 8px;
     font-size: 0.8rem;
     color: var(--text-secondary);
-    background: var(--bg-card);
+    background: rgba(21, 39, 40, 0.7);
     padding: 5px 12px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-subtle);
@@ -221,7 +227,7 @@
     z-index: 5;
     background: rgba(28, 51, 52, 0.94);
     backdrop-filter: blur(4px);
-    border: 1px solid rgba(218, 123, 147, 0.4);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-pill);
     padding: 3px 10px;
     display: flex;
@@ -231,7 +237,7 @@
     font-family: var(--font-mono);
     color: #FFFFFF;
     pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-subtle);
 }
 
 .canvas-mini-legend span {
@@ -247,13 +253,14 @@
     display: inline-block;
 }
 
+/* Verdict banner: Deep Burgundy for important result section */
 .compare-verdict-card {
-    background: linear-gradient(135deg, rgba(28, 51, 52, 0.9), rgba(46, 21, 27, 0.9));
-    border: 1px solid var(--accent-primary);
+    background: var(--bg-card-selected);
+    border: 1px solid rgba(218, 123, 147, 0.45);
     border-radius: var(--radius-lg);
     padding: 16px 20px;
     animation: fadeIn 0.3s ease;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-card);
 }
 
 .verdict-banner-inner {
@@ -279,14 +286,14 @@
 }
 
 .perf-guide-card {
-    background: linear-gradient(135deg, #1C3334 0%, #2E151B 100%);
-    border: 1px solid var(--border-strong);
+    background: var(--bg-structural);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     padding: 20px 24px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--shadow-subtle);
 }
 
 .perf-guide-title {
@@ -312,8 +319,8 @@
 }
 
 .perf-concept-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
+    background: rgba(21, 39, 40, 0.7);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 14px 16px;
     display: flex;
@@ -348,9 +355,10 @@
     line-height: 1.5;
 }
 
+/* Verdict box in Performance Lab: Deep Burgundy for important verdict section */
 .perf-verdict-box {
-    background: linear-gradient(135deg, #1C3334 0%, #2E151B 100%);
-    border: 1px solid var(--accent-primary);
+    background: var(--bg-card-selected);
+    border: 1px solid rgba(218, 123, 147, 0.45);
     border-radius: var(--radius-lg);
     padding: 16px 20px;
     display: flex;

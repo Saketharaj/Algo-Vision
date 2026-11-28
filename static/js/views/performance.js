@@ -193,7 +193,7 @@ export class PerformanceView {
                     maintainAspectRatio: false,
                     plugins: {
                         legend: { labels: { color: '#FFFFFF', font: { family: 'Inter', size: 11, weight: '600' } } },
-                        tooltip: { backgroundColor: '#2E151B', borderColor: '#DA7B93', borderWidth: 1, titleColor: '#FFFFFF', bodyColor: '#E5D7CA' }
+                        tooltip: { backgroundColor: '#2E151B', borderColor: 'rgba(55, 110, 111, 0.5)', borderWidth: 1, titleColor: '#FFFFFF', bodyColor: '#E5D7CA' }
                     },
                     scales: {
                         x: { ticks: { color: '#E5D7CA' }, grid: { color: 'rgba(55, 110, 111, 0.25)' } },
@@ -225,7 +225,7 @@ export class PerformanceView {
                     maintainAspectRatio: false,
                     plugins: {
                         legend: { labels: { color: '#FFFFFF', font: { family: 'Inter', size: 11, weight: '600' } } },
-                        tooltip: { backgroundColor: '#2E151B', borderColor: '#DA7B93', borderWidth: 1, titleColor: '#FFFFFF', bodyColor: '#E5D7CA' }
+                        tooltip: { backgroundColor: '#2E151B', borderColor: 'rgba(55, 110, 111, 0.5)', borderWidth: 1, titleColor: '#FFFFFF', bodyColor: '#E5D7CA' }
                     },
                     scales: {
                         x: { ticks: { color: '#E5D7CA' }, grid: { color: 'rgba(55, 110, 111, 0.25)' } },

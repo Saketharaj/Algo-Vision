@@ -173,16 +173,16 @@
     top: 12px;
     right: 14px;
     z-index: 10;
-    background: rgba(28, 51, 52, 0.92);
+    background: rgba(28, 51, 52, 0.94);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(218, 123, 147, 0.45);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-pill);
     padding: 6px 14px;
     display: flex;
     align-items: center;
     gap: 12px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--shadow-subtle);
     pointer-events: auto;
     user-select: none;
     transition: all var(--transition-fast);
@@ -190,14 +190,14 @@
 
 .canvas-corner-legend:hover {
     background: rgba(28, 51, 52, 0.98);
-    border-color: #DA7B93;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(218, 123, 147, 0.35);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card);
 }
 
 .canvas-corner-legend .legend-title {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #DA7B93;
+    color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     display: flex;
@@ -222,8 +222,8 @@
 }
 
 .legend-dot {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     display: inline-block;
     flex-shrink: 0;
@@ -231,37 +231,30 @@
 
 .dot-compare {
     background: #F59E0B;
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
 }
 
 .dot-swap {
     background: #FF4757;
-    box-shadow: 0 0 10px rgba(255, 71, 87, 0.8);
 }
 
 .dot-sorted {
     background: #2ED573;
-    box-shadow: 0 0 10px rgba(46, 213, 115, 0.8);
 }
 
 .dot-default {
-    background: #38BDF8;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    background: #376E6F;
 }
 
 .dot-visited {
-    background: #DA7B93;
-    box-shadow: 0 0 10px rgba(218, 123, 147, 0.8);
+    background: #376E6F;
 }
 
 .dot-path {
     background: #2ED573;
-    box-shadow: 0 0 10px rgba(46, 213, 115, 0.8);
 }
 
 .dot-eliminated {
-    background: #376E6F;
-    box-shadow: 0 0 8px rgba(55, 110, 111, 0.5);
+    background: #243B3C;
 }
 
 /* Step Description Callout Banner */

@@ -107,37 +107,39 @@ export class SortVisualizer {
 
             let fillColor = this.theme.barDefault;
             let strokeColor = this.theme.barBorder;
-            let glow = null;
+            let hasShadow = false;
 
             if (sortedSet.has(i)) {
-                fillColor = '#0B4228';
+                // Completed / Sorted Step: Clean Emerald
+                fillColor = '#0F5132';
                 strokeColor = this.theme.sorted;
-                glow = 'rgba(46, 213, 115, 0.6)';
+                hasShadow = true;
             } else if (activeIndices.has(i)) {
+                hasShadow = true;
                 if (step.type === 'swap' || step.type === 'shift' || step.type === 'overwrite' || step.type === 'heapify-swap' || step.type === 'swap-pivot') {
-                    fillColor = '#68131B';
+                    // Active Swapping / Writing Step: Clean Coral Red
+                    fillColor = '#821E29';
                     strokeColor = this.theme.swap;
-                    glow = 'rgba(255, 71, 87, 0.65)';
                 } else if (step.type === 'compare') {
-                    fillColor = '#6B3B00';
+                    // Active Comparing Step: Clean Amber
+                    fillColor = '#7C4A03';
                     strokeColor = this.theme.compare;
-                    glow = 'rgba(245, 158, 11, 0.65)';
                 } else if (step.type === 'pivot') {
-                    fillColor = '#571B33';
+                    // Active Pivot / Marker Step: Rose Pink
+                    fillColor = '#612236';
                     strokeColor = this.theme.pivot;
-                    glow = 'rgba(218, 123, 147, 0.65)';
                 } else if (step.type === 'mark-min') {
                     fillColor = '#4A154B';
                     strokeColor = this.theme.minIdx;
-                    glow = 'rgba(224, 86, 253, 0.65)';
                 }
             }
 
-            // Glow effect for active or sorted elements
-            if (glow) {
+            // Subtle, crisp shadow for active or completed elements (no heavy blurry glow)
+            if (hasShadow) {
                 ctx.save();
-                ctx.shadowColor = strokeColor;
-                ctx.shadowBlur = 14;
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                ctx.shadowBlur = 4;
+                ctx.shadowOffsetY = 2;
             }
 
             // Draw Bar
@@ -146,7 +148,7 @@ export class SortVisualizer {
             this._drawRoundedRect(ctx, x, y, barWidth, barHeight, radius);
             ctx.fill();
 
-            if (glow) {
+            if (hasShadow) {
                 ctx.restore();
             }
 
@@ -228,7 +230,7 @@ export class SortVisualizer {
             const legendY = 12;
 
             ctx.fillStyle = 'rgba(28, 51, 52, 0.94)';
-            ctx.strokeStyle = 'rgba(218, 123, 147, 0.45)';
+            ctx.strokeStyle = 'rgba(55, 110, 111, 0.5)';
             ctx.lineWidth = 1;
             this._drawRoundedRect(ctx, legendX, legendY, legendW, legendH, 14);
             ctx.fill();

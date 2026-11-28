@@ -253,7 +253,7 @@ export class CompareView {
                     },
                     tooltip: {
                         backgroundColor: '#2E151B',
-                        borderColor: '#DA7B93',
+                        borderColor: 'rgba(55, 110, 111, 0.5)',
                         borderWidth: 1,
                         titleColor: '#FFFFFF',
                         bodyColor: '#E5D7CA'
