@@ -29,18 +29,10 @@ export class DashboardView {
         const titleEl = document.getElementById('dash-welcome-title');
         const badgeEl = document.getElementById('dash-user-badge');
 
-        if (State.isAuthenticated && State.user) {
-            if (titleEl) titleEl.textContent = `Welcome back, ${State.user.username}`;
-            if (badgeEl) {
-                badgeEl.textContent = 'Registered Developer';
-                badgeEl.className = 'status-pill badge-user';
-            }
-        } else {
-            if (titleEl) titleEl.textContent = 'Welcome, Guest Explorer';
-            if (badgeEl) {
-                badgeEl.textContent = 'Guest Session (Local Storage & Session DB)';
-                badgeEl.className = 'status-pill badge-guest';
-            }
+        if (titleEl) titleEl.textContent = 'My Learning Dashboard';
+        if (badgeEl) {
+            badgeEl.textContent = 'All Features Unlocked';
+            badgeEl.className = 'status-pill badge-user';
         }
 
         // Aggregate verified statistics
@@ -194,16 +186,6 @@ export class DashboardView {
     }
 
     setupEventHandlers() {
-        document.getElementById('dash-btn-auth-action')?.addEventListener('click', () => {
-            if (State.isAuthenticated) {
-                // Logout
-                State.user = null;
-                State.isAuthenticated = false;
-                ApiClient.logout().then(() => State.init());
-            } else {
-                // Open auth modal
-                document.getElementById('modal-auth')?.classList.remove('hidden');
-            }
-        });
+        // Local-first mode: learning statistics, bookmarks, and quiz scores tracked seamlessly
     }
 }

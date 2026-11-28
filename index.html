@@ -429,8 +429,10 @@
             </ul>
 
             <div class="nav-actions">
-                <span class="nav-user-label" id="nav-user-label">Guest Mode</span>
-                <button class="primary-button btn-sm" id="nav-auth-btn">Sign In / Register</button>
+                <a href="#workspace" class="primary-button btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                    <span>Launch Visualizer</span>
+                    <span>→</span>
+                </a>
                 <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Navigation">☰</button>
             </div>
         </div>
@@ -1242,15 +1244,12 @@
             <div class="dashboard-welcome-banner card" style="padding: 24px; margin-bottom: 20px;">
                 <div class="dash-welcome-info">
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <h2 class="dash-welcome-title" id="dash-welcome-title">Welcome</h2>
-                        <span class="status-pill badge-guest" id="dash-user-badge">Guest Session</span>
+                        <h2 class="dash-welcome-title" id="dash-welcome-title">My Learning Dashboard</h2>
+                        <span class="status-pill badge-user" id="dash-user-badge">All Features Unlocked</span>
                     </div>
                     <p class="text-secondary" style="font-size: 0.9rem;">
-                        Real-time analytics and history tracked across your active session.
+                        Real-time analytics, quiz scores, and algorithm bookmarks tracked seamlessly in your browser.
                     </p>
-                </div>
-                <div>
-                    <button class="secondary-button btn-sm" id="dash-btn-auth-action">Manage Account / Sign In</button>
                 </div>
             </div>
 
@@ -1347,52 +1346,7 @@
     </div>
 
     <!-- ================================================================= -->
-    <!-- MODAL 2: AUTHENTICATION MODAL                                     -->
-    <!-- ================================================================= -->
-    <div class="modal-overlay hidden" id="modal-auth">
-        <div class="modal-dialog card">
-            <div class="modal-header">
-                <h3 class="modal-title" id="auth-modal-title">Sign In to AlgoVision</h3>
-                <button class="modal-close-btn" id="modal-auth-close">×</button>
-            </div>
-            <form id="auth-form">
-                <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
-                    <div id="auth-error-msg" class="quiz-feedback-box feedback-wrong hidden"></div>
-
-                    <div>
-                        <label
-                            style="display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Username
-                            or Email</label>
-                        <input type="text" class="form-input" id="auth-username-input" style="width: 100%;" required>
-                    </div>
-
-                    <div id="auth-email-group" class="hidden">
-                        <label
-                            style="display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Email
-                            Address</label>
-                        <input type="email" class="form-input" id="auth-email-input" style="width: 100%;">
-                    </div>
-
-                    <div>
-                        <label
-                            style="display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Password</label>
-                        <input type="password" class="form-input" id="auth-password-input" style="width: 100%;"
-                            required>
-                    </div>
-
-                    <p id="auth-toggle-prompt" style="font-size: 0.85rem; color: var(--text-secondary);"></p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="secondary-button"
-                        onclick="document.getElementById('modal-auth').classList.add('hidden')">Cancel</button>
-                    <button type="submit" class="primary-button" id="auth-submit-btn">Sign In</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ================================================================= -->
-    <!-- MODAL 3: ALGORITHM CONCEPT MASTERY QUIZ (10 QUESTIONS)             -->
+    <!-- MODAL 2: ALGORITHM CONCEPT MASTERY QUIZ (10 QUESTIONS)             -->
     <!-- ================================================================= -->
     <div class="modal-overlay hidden" id="modal-algorithm-quiz">
         <div class="modal-dialog quiz-modal-dialog card">

@@ -10,6 +10,8 @@ export class AuthModal {
     constructor() {
         this.mode = 'login'; // 'login' or 'register'
         this.modal = document.getElementById('modal-auth');
+        if (!this.modal) return; // Exit cleanly if auth modal is removed from DOM
+
         this.setupEventHandlers();
         this.updateNavState();
 
