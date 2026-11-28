@@ -6,54 +6,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AlgoVision – Interactive Algorithm Learning & Visualization Platform</title>
 
-    <!-- Professional Typography: Space Grotesk, Inter, & IBM Plex Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    <!-- Typography: Garnet (falls back to Arial if the font is not installed) -->
+    <!-- Garnet is used as the primary typeface; install Garnet locally if it is not available on the system. -->
 
     <!-- Updated Design System Core Stylesheet Injection -->
     <style>
         :root {
             /* Brown and gold colour palette */
-            --bg-main: #372C2E;
-            --bg-card: #563727;
-            --bg-primary: #372C2E;
-            --bg-surface: #563727;
-            --bg-elevated: #7A431D;
+            --bg-main: #2F4454;
+            --bg-card: #2E151B;
+            --bg-primary: #2F4454;
+            --bg-surface: #2E151B;
+            --bg-elevated: #1C3334;
 
             /* Brand and accent colours */
-            --primary: #DE9E48;
-            --secondary: #7A431D;
-            --accent-blue: #DE9E48;
-            --accent-olive: #7A431D;
-            --accent-sage: #563727;
-            --accent-sand: #DE9E48;
-            --accent-primary: #DE9E48;
-            --accent-secondary: #7A431D;
+            --primary: #DA7B93;
+            --secondary: #1C3334;
+            --accent-blue: #DA7B93;
+            --accent-olive: #1C3334;
+            --accent-sage: #376E6F;
+            --accent-sand: #DA7B93;
+            --accent-primary: #DA7B93;
+            --accent-secondary: #376E6F;
 
             /* Text */
             --text-primary: #FFFFFF;
-            --text-secondary: #E5D7CA;
+            --text-secondary: #FFFFFF;
 
             /* Borders */
             --border: rgba(222, 158, 72, 0.30);
             --border-subtle: rgba(255, 255, 255, 0.14);
 
             /* Typography */
-            --font-main: 'Space Grotesk', sans-serif;
-            --font-heading: 'Space Grotesk', sans-serif;
-            --font-sans: 'Space Grotesk', sans-serif;
+            --font-main: 'Garnet', 'Arial', sans-serif;
+            --font-heading: 'Garnet', 'Arial', sans-serif;
+            --font-sans: 'Garnet', 'Arial', sans-serif;
             --font-mono: 'IBM Plex Mono', monospace;
 
             /* Shadows */
             --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.24);
 
             /* Status feedback */
-            --success: #DE9E48;
-            --warning: #DE9E48;
-            --error: #E47777;
+            --success: #DA7B93;
+            --warning: #DA7B93;
+            --error: #DA7B93;
         }
 
         body {
@@ -226,10 +222,10 @@
     <link rel="stylesheet" href="static/css/learn.css">
     <link rel="stylesheet" href="static/css/dashboard.css">
 
-    <!-- Final Brown & Gold Theme Overrides -->
+    <!-- Final Slate, Burgundy, Rose & Teal Theme Overrides -->
     <style>
         body {
-            background: #372C2E !important;
+            background: #2F4454 !important;
             color: #FFFFFF !important;
         }
 
@@ -244,7 +240,7 @@
         .library-layout,
         .learn-layout,
         .dashboard-layout {
-            background-color: #372C2E !important;
+            background-color: #2F4454 !important;
             color: #FFFFFF;
         }
 
@@ -272,15 +268,15 @@
         .theory-card-box,
         .quiz-summary-card,
         .quiz-explanation-box {
-            background-color: #563727 !important;
+            background-color: #2E151B !important;
             color: #FFFFFF;
             border-color: rgba(222, 158, 72, 0.30) !important;
         }
 
         .app-navbar,
         .app-footer {
-            background-color: #563727 !important;
-            border-color: #7A431D !important;
+            background-color: #2E151B !important;
+            border-color: #376E6F !important;
         }
 
         /* Text */
@@ -309,7 +305,7 @@
         .text-muted,
         .footer-text,
         .footer-links a {
-            color: #E5D7CA;
+            color: #FFFFFF;
         }
 
         /* Gold primary actions and rust secondary actions. */
@@ -317,29 +313,29 @@
         .btn-primary,
         .primary-button:hover,
         .btn-primary:hover {
-            background: #DE9E48 !important;
-            color: #372C2E !important;
-            border-color: #DE9E48 !important;
+            background: #DA7B93 !important;
+            color: #2F4454 !important;
+            border-color: #DA7B93 !important;
         }
 
         .secondary-button,
         .btn-secondary {
-            background: #7A431D !important;
+            background: #376E6F !important;
             color: #FFFFFF !important;
-            border: 1px solid #DE9E48 !important;
+            border: 1px solid #DA7B93 !important;
         }
 
         .btn-outline {
             background: transparent !important;
-            color: #DE9E48 !important;
-            border: 1px solid #DE9E48 !important;
+            color: #DA7B93 !important;
+            border: 1px solid #DA7B93 !important;
         }
 
         .btn-outline:hover,
         .nav-link:hover,
         .nav-link.active {
-            color: #DE9E48 !important;
-            border-color: #DE9E48 !important;
+            color: #DA7B93 !important;
+            border-color: #DA7B93 !important;
         }
 
         /* Form controls */
@@ -349,14 +345,14 @@
         .form-input,
         .form-select,
         .form-textarea {
-            background-color: #372C2E !important;
+            background-color: #2F4454 !important;
             color: #FFFFFF !important;
             border-color: rgba(222, 158, 72, 0.45) !important;
         }
 
         input::placeholder,
         textarea::placeholder {
-            color: #C5B5A8 !important;
+            color: #FFFFFF !important;
         }
 
         /* Gold highlights and status accents. */
@@ -368,12 +364,12 @@
         .text-warning,
         .text-rose,
         .text-error {
-            color: #DE9E48 !important;
+            color: #DA7B93 !important;
         }
 
         .app-footer {
             color: #FFFFFF !important;
-            border-top: 1px solid #7A431D !important;
+            border-top: 1px solid #376E6F !important;
         }
 
         .modal-overlay {
@@ -381,21 +377,63 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: #372C2E;
+            background: #2F4454;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #7A431D;
+            background: #376E6F;
             border-radius: 10px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #DE9E48;
+            background: #DA7B93;
         }
 
         ::selection {
-            background: #DE9E48;
-            color: #372C2E;
+            background: #DA7B93;
+            color: #2F4454;
+        }
+
+        /* Requested typography and universal white text */
+        html,
+        body,
+        body * {
+            font-family: 'Garnet', 'Arial', sans-serif !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Rose primary actions, teal secondary actions, always white labels. */
+        .primary-button,
+        .btn-primary,
+        .primary-button:hover,
+        .btn-primary:hover {
+            background: #DA7B93 !important;
+            color: #FFFFFF !important;
+            border-color: #DA7B93 !important;
+        }
+
+        .secondary-button,
+        .btn-secondary {
+            background: #376E6F !important;
+            color: #FFFFFF !important;
+            border-color: #1C3334 !important;
+        }
+
+        .btn-outline {
+            color: #FFFFFF !important;
+            border-color: #DA7B93 !important;
+        }
+
+        .btn-outline:hover,
+        .nav-link:hover,
+        .nav-link.active {
+            color: #FFFFFF !important;
+            background-color: #1C3334 !important;
+        }
+
+        ::selection {
+            background: #DA7B93;
+            color: #FFFFFF;
         }
     </style>
 </head>
@@ -429,10 +467,8 @@
             </ul>
 
             <div class="nav-actions">
-                <a href="#workspace" class="primary-button btn-sm" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                    <span>Launch Visualizer</span>
-                    <span>→</span>
-                </a>
+                <span class="nav-user-label" id="nav-user-label">Guest Mode</span>
+                <button class="primary-button btn-sm" id="nav-auth-btn">Sign In / Register</button>
                 <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Navigation">☰</button>
             </div>
         </div>
@@ -1244,12 +1280,15 @@
             <div class="dashboard-welcome-banner card" style="padding: 24px; margin-bottom: 20px;">
                 <div class="dash-welcome-info">
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <h2 class="dash-welcome-title" id="dash-welcome-title">My Learning Dashboard</h2>
-                        <span class="status-pill badge-user" id="dash-user-badge">All Features Unlocked</span>
+                        <h2 class="dash-welcome-title" id="dash-welcome-title">Welcome</h2>
+                        <span class="status-pill badge-guest" id="dash-user-badge">Guest Session</span>
                     </div>
                     <p class="text-secondary" style="font-size: 0.9rem;">
-                        Real-time analytics, quiz scores, and algorithm bookmarks tracked seamlessly in your browser.
+                        Real-time analytics and history tracked across your active session.
                     </p>
+                </div>
+                <div>
+                    <button class="secondary-button btn-sm" id="dash-btn-auth-action">Manage Account / Sign In</button>
                 </div>
             </div>
 
@@ -1346,7 +1385,52 @@
     </div>
 
     <!-- ================================================================= -->
-    <!-- MODAL 2: ALGORITHM CONCEPT MASTERY QUIZ (10 QUESTIONS)             -->
+    <!-- MODAL 2: AUTHENTICATION MODAL                                     -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay hidden" id="modal-auth">
+        <div class="modal-dialog card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="auth-modal-title">Sign In to AlgoVision</h3>
+                <button class="modal-close-btn" id="modal-auth-close">×</button>
+            </div>
+            <form id="auth-form">
+                <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+                    <div id="auth-error-msg" class="quiz-feedback-box feedback-wrong hidden"></div>
+
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Username
+                            or Email</label>
+                        <input type="text" class="form-input" id="auth-username-input" style="width: 100%;" required>
+                    </div>
+
+                    <div id="auth-email-group" class="hidden">
+                        <label
+                            style="display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Email
+                            Address</label>
+                        <input type="email" class="form-input" id="auth-email-input" style="width: 100%;">
+                    </div>
+
+                    <div>
+                        <label
+                            style="display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Password</label>
+                        <input type="password" class="form-input" id="auth-password-input" style="width: 100%;"
+                            required>
+                    </div>
+
+                    <p id="auth-toggle-prompt" style="font-size: 0.85rem; color: var(--text-secondary);"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-button"
+                        onclick="document.getElementById('modal-auth').classList.add('hidden')">Cancel</button>
+                    <button type="submit" class="primary-button" id="auth-submit-btn">Sign In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 3: ALGORITHM CONCEPT MASTERY QUIZ (10 QUESTIONS)             -->
     <!-- ================================================================= -->
     <div class="modal-overlay hidden" id="modal-algorithm-quiz">
         <div class="modal-dialog quiz-modal-dialog card">
