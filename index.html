@@ -16,31 +16,30 @@
     <!-- Updated Design System Core Stylesheet Injection -->
     <style>
         :root {
-            /* Backgrounds */
-            --bg-main: #F7F6F0;
-            --bg-card: #FFFFFF;
-            --bg-primary: #F7F6F0;
-            --bg-surface: #FFFFFF;
-            --bg-elevated: #E1E7DF;
+            /* Brown and gold colour palette */
+            --bg-main: #372C2E;
+            --bg-card: #563727;
+            --bg-primary: #372C2E;
+            --bg-surface: #563727;
+            --bg-elevated: #7A431D;
 
-            /* Brand colours */
-            --primary: #14452F;
-            --secondary: #A6445D;
-            --accent-blue: #62929E;
-            --accent-olive: #808000;
-            --accent-sage: #82997C;
-            --accent-sand: #C3A082;
-
-            --accent-primary: #14452F;
-            --accent-secondary: #62929E;
+            /* Brand and accent colours */
+            --primary: #DE9E48;
+            --secondary: #7A431D;
+            --accent-blue: #DE9E48;
+            --accent-olive: #7A431D;
+            --accent-sage: #563727;
+            --accent-sand: #DE9E48;
+            --accent-primary: #DE9E48;
+            --accent-secondary: #7A431D;
 
             /* Text */
-            --text-primary: #183B2B;
-            --text-secondary: #52645B;
+            --text-primary: #FFFFFF;
+            --text-secondary: #E5D7CA;
 
             /* Borders */
-            --border: #E1E7DF;
-            --border-subtle: #E1E7DF;
+            --border: rgba(222, 158, 72, 0.30);
+            --border-subtle: rgba(255, 255, 255, 0.14);
 
             /* Typography */
             --font-main: 'Space Grotesk', sans-serif;
@@ -49,12 +48,12 @@
             --font-mono: 'IBM Plex Mono', monospace;
 
             /* Shadows */
-            --shadow-subtle: 0 4px 20px -2px rgba(20, 69, 47, 0.08);
+            --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.24);
 
-            /* Status feedback colors mapped to new palette */
-            --success: #14452F;
-            --warning: #C3A082;
-            --error: #A6445D;
+            /* Status feedback */
+            --success: #DE9E48;
+            --warning: #DE9E48;
+            --error: #E47777;
         }
 
         body {
@@ -155,7 +154,7 @@
 
         .workspace-user-input-card,
         .app-footer {
-            background-color: #FFFFFF;
+            background-color: var(--bg-card);
             border: 1px solid var(--border);
         }
 
@@ -226,6 +225,179 @@
     <link rel="stylesheet" href="static/css/library.css">
     <link rel="stylesheet" href="static/css/learn.css">
     <link rel="stylesheet" href="static/css/dashboard.css">
+
+    <!-- Final Brown & Gold Theme Overrides -->
+    <style>
+        body {
+            background: #372C2E !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Keep all major application views on the dark brown canvas. */
+        .app-view,
+        main,
+        .page-content,
+        .workspace-layout,
+        .landing-section,
+        .compare-layout,
+        .performance-layout,
+        .library-layout,
+        .learn-layout,
+        .dashboard-layout {
+            background-color: #372C2E !important;
+            color: #FFFFFF;
+        }
+
+        /* Cards, panels, navigation and modal surfaces. */
+        .card,
+        .app-navbar,
+        .hero-preview-card,
+        .landing-cat-card,
+        .pipeline-card,
+        .visualizer-stage-card,
+        .workspace-step-banner,
+        .code-viewer-panel,
+        .theory-overview-panel,
+        .compare-chart-card,
+        .compare-verdict-card,
+        .perf-guide-card,
+        .perf-concept-card,
+        .perf-verdict-box,
+        .dash-section-card,
+        .dash-stat-card,
+        .modal-dialog,
+        .workspace-user-input-card,
+        .learn-sidebar,
+        .learn-chapter,
+        .theory-card-box,
+        .quiz-summary-card,
+        .quiz-explanation-box {
+            background-color: #563727 !important;
+            color: #FFFFFF;
+            border-color: rgba(222, 158, 72, 0.30) !important;
+        }
+
+        .app-navbar,
+        .app-footer {
+            background-color: #563727 !important;
+            border-color: #7A431D !important;
+        }
+
+        /* Text */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .brand-logo,
+        .brand-logo span:not(.brand-version),
+        .nav-link,
+        .nav-user-label,
+        .section-heading,
+        .hero-title,
+        .workspace-algo-title,
+        .dash-section-title,
+        .chapter-title {
+            color: #FFFFFF !important;
+        }
+
+        p,
+        li,
+        label,
+        .text-secondary,
+        .text-muted,
+        .footer-text,
+        .footer-links a {
+            color: #E5D7CA;
+        }
+
+        /* Gold primary actions and rust secondary actions. */
+        .primary-button,
+        .btn-primary,
+        .primary-button:hover,
+        .btn-primary:hover {
+            background: #DE9E48 !important;
+            color: #372C2E !important;
+            border-color: #DE9E48 !important;
+        }
+
+        .secondary-button,
+        .btn-secondary {
+            background: #7A431D !important;
+            color: #FFFFFF !important;
+            border: 1px solid #DE9E48 !important;
+        }
+
+        .btn-outline {
+            background: transparent !important;
+            color: #DE9E48 !important;
+            border: 1px solid #DE9E48 !important;
+        }
+
+        .btn-outline:hover,
+        .nav-link:hover,
+        .nav-link.active {
+            color: #DE9E48 !important;
+            border-color: #DE9E48 !important;
+        }
+
+        /* Form controls */
+        input,
+        select,
+        textarea,
+        .form-input,
+        .form-select,
+        .form-textarea {
+            background-color: #372C2E !important;
+            color: #FFFFFF !important;
+            border-color: rgba(222, 158, 72, 0.45) !important;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #C5B5A8 !important;
+        }
+
+        /* Gold highlights and status accents. */
+        .text-cyan,
+        .text-indigo,
+        .text-emerald,
+        .text-success,
+        .text-amber,
+        .text-warning,
+        .text-rose,
+        .text-error {
+            color: #DE9E48 !important;
+        }
+
+        .app-footer {
+            color: #FFFFFF !important;
+            border-top: 1px solid #7A431D !important;
+        }
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.72) !important;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #372C2E;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #7A431D;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #DE9E48;
+        }
+
+        ::selection {
+            background: #DE9E48;
+            color: #372C2E;
+        }
+    </style>
 </head>
 
 <body>
