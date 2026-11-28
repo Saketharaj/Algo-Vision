@@ -181,6 +181,35 @@ export class WorkspaceView {
             else if (category === 'searching') this.searchVisualizer?.resize();
             else if (category === 'graph') this.graphVisualizer?.resize();
         }, 50);
+
+        this.updateCornerLegend(category);
+    }
+
+    updateCornerLegend(category) {
+        const container = document.getElementById('legend-items-container');
+        if (!container) return;
+
+        if (category === 'sorting') {
+            container.innerHTML = `
+                <span class="legend-item" title="Yellow: Elements actively compared"><span class="legend-dot dot-compare"></span> Comparing</span>
+                <span class="legend-item" title="Red: Elements actively swapped or overwritten"><span class="legend-dot dot-swap"></span> Swapping</span>
+                <span class="legend-item" title="Green: Element locked in sorted position"><span class="legend-dot dot-sorted"></span> Sorted</span>
+                <span class="legend-item" title="Blue: Default unsorted element"><span class="legend-dot dot-default"></span> Unsorted</span>
+            `;
+        } else if (category === 'searching') {
+            container.innerHTML = `
+                <span class="legend-item" title="Yellow: Probe examining element"><span class="legend-dot dot-compare"></span> Checking</span>
+                <span class="legend-item" title="Green: Target value found"><span class="legend-dot dot-sorted"></span> Target Found</span>
+                <span class="legend-item" title="Gray: Eliminated search range"><span class="legend-dot dot-eliminated"></span> Eliminated</span>
+                <span class="legend-item" title="Blue: Unchecked element"><span class="legend-dot dot-default"></span> Unchecked</span>
+            `;
+        } else if (category === 'graph') {
+            container.innerHTML = `
+                <span class="legend-item" title="Yellow: Active node currently being expanded"><span class="legend-dot dot-compare"></span> Exploring</span>
+                <span class="legend-item" title="Purple: Visited / settled node"><span class="legend-dot dot-visited"></span> Visited</span>
+                <span class="legend-item" title="Green: Shortest path route"><span class="legend-dot dot-path"></span> Shortest Path</span>
+            `;
+        }
     }
 
     resetDataset() {

@@ -463,6 +463,17 @@
             <div class="visualizer-stage-card card">
                 <!-- Canvases -->
                 <div class="stage-canvas-wrapper">
+                    <!-- Dynamic Corner Color Specifications Legend -->
+                    <div class="canvas-corner-legend" id="workspace-canvas-legend">
+                        <span class="legend-title">Color Guide:</span>
+                        <div class="legend-items" id="legend-items-container">
+                            <span class="legend-item" title="Yellow: Elements actively compared"><span class="legend-dot dot-compare"></span> Comparing</span>
+                            <span class="legend-item" title="Red: Elements actively swapped or overwritten"><span class="legend-dot dot-swap"></span> Swapping</span>
+                            <span class="legend-item" title="Green: Element locked in sorted position"><span class="legend-dot dot-sorted"></span> Sorted</span>
+                            <span class="legend-item" title="Blue: Default unsorted element"><span class="legend-dot dot-default"></span> Unsorted</span>
+                        </div>
+                    </div>
+
                     <canvas id="workspace-sort-canvas"></canvas>
                     <canvas id="workspace-search-canvas" class="hidden"></canvas>
                     <canvas id="workspace-graph-canvas" class="hidden"></canvas>
@@ -678,6 +689,17 @@
 
             <!-- Comparison Verdict Banner -->
             <div id="compare-verdict-banner" class="compare-verdict-card card hidden"></div>
+
+            <!-- Color Specifications Guide Bar -->
+            <div class="compare-color-legend-card card">
+                <span class="legend-header-title">🎨 Color Guide Specifications:</span>
+                <div class="legend-chips-row">
+                    <span class="color-spec-chip"><span class="legend-dot dot-compare"></span> <strong>Yellow / Amber:</strong> Comparing Elements (A[i] vs A[j])</span>
+                    <span class="color-spec-chip"><span class="legend-dot dot-swap"></span> <strong>Red / Rose:</strong> Swapping / Writing in Memory</span>
+                    <span class="color-spec-chip"><span class="legend-dot dot-sorted"></span> <strong>Green / Emerald:</strong> Confirmed In Sorted Position</span>
+                    <span class="color-spec-chip"><span class="legend-dot dot-default"></span> <strong>Navy / Blue:</strong> Unsorted / Waiting</span>
+                </div>
+            </div>
 
             <!-- Canvases Grid -->
             <div class="compare-canvases-grid" id="compare-canvases-grid">

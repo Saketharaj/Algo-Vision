@@ -84,7 +84,12 @@ export class CompareView {
                     </div>
                     <span class="compare-status-badge badge-running" id="status-${algoId}">Ready</span>
                 </div>
-                <div class="compare-canvas-wrap">
+                <div class="compare-canvas-wrap" style="position: relative;">
+                    <div class="canvas-mini-legend">
+                        <span><span class="mini-dot dot-compare"></span> Compare</span>
+                        <span><span class="mini-dot dot-swap"></span> Swap</span>
+                        <span><span class="mini-dot dot-sorted"></span> Sorted</span>
+                    </div>
                     <canvas id="canvas-comp-${algoId}"></canvas>
                 </div>
                 <div class="compare-item-metrics">

@@ -210,6 +210,120 @@ export class SortVisualizer {
                 ctx.setLineDash([]);
             }
         }
+
+        // Draw Color Specifications Legend in the corner of the canvas
+        this._drawCanvasLegend(ctx, w, h);
+    }
+
+    _drawCanvasLegend(ctx, w, h) {
+        if (w < 260) return; // Too small for legend overlay
+
+        ctx.save();
+
+        if (w >= 450) {
+            // Full 4-specification legend for larger canvases
+            const legendW = 320;
+            const legendH = 28;
+            const legendX = w - legendW - 16;
+            const legendY = 12;
+
+            ctx.fillStyle = 'rgba(11, 15, 25, 0.85)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = 1;
+            this._drawRoundedRect(ctx, legendX, legendY, legendW, legendH, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '500 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            const midY = legendY + legendH / 2;
+
+            // 1. Comparing (Amber / Yellow)
+            let currX = legendX + 14;
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(currX, midY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText('Compare', currX + 8, midY);
+
+            // 2. Swapping (Red / Rose)
+            currX += 72;
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(currX, midY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText('Swap', currX + 8, midY);
+
+            // 3. Sorted (Green / Emerald)
+            currX += 58;
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(currX, midY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText('Sorted', currX + 8, midY);
+
+            // 4. Unsorted (Blue)
+            currX += 62;
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(currX, midY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('Unsorted', currX + 8, midY);
+        } else {
+            // Compact 3-dot legend for smaller comparison cards
+            const legendW = 210;
+            const legendH = 24;
+            const legendX = w - legendW - 10;
+            const legendY = 8;
+
+            ctx.fillStyle = 'rgba(11, 15, 25, 0.85)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            this._drawRoundedRect(ctx, legendX, legendY, legendW, legendH, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '500 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            const midY = legendY + legendH / 2;
+
+            // 1. Compare
+            let currX = legendX + 10;
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(currX, midY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText('Compare', currX + 6, midY);
+
+            // 2. Swap
+            currX += 64;
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(currX, midY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText('Swap', currX + 6, midY);
+
+            // 3. Sorted
+            currX += 54;
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(currX, midY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText('Sorted', currX + 6, midY);
+        }
+
+        ctx.restore();
     }
 
     _drawRoundedRect(ctx, x, y, width, height, radius) {
