@@ -233,14 +233,14 @@ export class CompareView {
                     {
                         label: 'Comparisons',
                         data: compData,
-                        backgroundColor: '#f59e0b',
-                        borderRadius: 4
+                        backgroundColor: '#F59E0B',
+                        borderRadius: 6
                     },
                     {
                         label: 'Swaps / Writes',
                         data: swapData,
-                        backgroundColor: '#ef4444',
-                        borderRadius: 4
+                        backgroundColor: '#DA7B93',
+                        borderRadius: 6
                     }
                 ]
             },
@@ -249,23 +249,25 @@ export class CompareView {
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        labels: { color: '#94a3b8', font: { family: 'Inter', size: 12 } }
+                        labels: { color: '#FFFFFF', font: { family: 'Inter', size: 12, weight: '600' } }
                     },
                     tooltip: {
-                        backgroundColor: '#1e293b',
-                        borderColor: '#334155',
-                        borderWidth: 1
+                        backgroundColor: '#2E151B',
+                        borderColor: '#DA7B93',
+                        borderWidth: 1,
+                        titleColor: '#FFFFFF',
+                        bodyColor: '#E5D7CA'
                     }
                 },
                 scales: {
                     x: {
-                        ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } },
-                        grid: { color: '#1e293b' }
+                        ticks: { color: '#E5D7CA', font: { family: 'JetBrains Mono', size: 11 } },
+                        grid: { color: 'rgba(55, 110, 111, 0.25)' }
                     },
                     y: {
                         beginAtZero: true,
-                        ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } },
-                        grid: { color: '#1e293b' }
+                        ticks: { color: '#E5D7CA', font: { family: 'JetBrains Mono', size: 11 } },
+                        grid: { color: 'rgba(55, 110, 111, 0.25)' }
                     }
                 }
             }

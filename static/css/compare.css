@@ -10,12 +10,13 @@
 
 .compare-top-header {
     background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
     padding: 20px 24px;
     display: flex;
     flex-direction: column;
     gap: 16px;
+    box-shadow: var(--shadow-card);
 }
 
 .compare-chips-cluster {
@@ -29,7 +30,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--bg-surface);
+    background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     padding: 6px 14px;
     border-radius: var(--radius-pill);
@@ -41,14 +42,15 @@
 }
 
 .compare-select-chip input {
-    accent-color: var(--accent-cyan);
+    accent-color: var(--accent-primary);
 }
 
 .compare-select-chip.active {
-    background: rgba(56, 189, 248, 0.12);
-    border-color: var(--accent-cyan);
+    background: rgba(218, 123, 147, 0.25);
+    border-color: var(--accent-primary);
     color: #ffffff;
-    font-weight: 500;
+    font-weight: 600;
+    box-shadow: 0 0 10px rgba(218, 123, 147, 0.25);
 }
 
 /* Canvases Grid */
@@ -59,16 +61,17 @@
 
 .compare-item-card {
     background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    box-shadow: var(--shadow-card);
 }
 
 .compare-item-header {
     padding: 12px 18px;
-    background: var(--bg-surface);
+    background: var(--bg-elevated);
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
@@ -77,14 +80,14 @@
 
 .compare-item-title {
     font-size: 1.05rem;
-    font-weight: 600;
+    font-weight: 700;
     color: #ffffff;
 }
 
 .compare-item-comp {
     font-size: 0.75rem;
     font-family: var(--font-mono);
-    color: var(--text-muted);
+    color: var(--text-secondary);
 }
 
 .compare-status-badge {
@@ -92,14 +95,15 @@
     padding: 2px 8px;
     border-radius: var(--radius-pill);
     font-family: var(--font-mono);
+    font-weight: 600;
 }
 
-.badge-running { background: rgba(56, 189, 248, 0.1); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.2); }
-.badge-success { background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.2); }
+.badge-running { background: rgba(218, 123, 147, 0.16); color: var(--accent-primary); border: 1px solid rgba(218, 123, 147, 0.35); }
+.badge-success { background: rgba(46, 213, 115, 0.16); color: var(--accent-emerald); border: 1px solid rgba(46, 213, 115, 0.35); }
 
 .compare-canvas-wrap {
     height: 220px;
-    background: #090d16;
+    background: #16222A;
 }
 
 .compare-canvas-wrap canvas {
@@ -111,7 +115,7 @@
 .compare-item-metrics {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    background: var(--bg-surface);
+    background: var(--bg-elevated);
     border-top: 1px solid var(--border-subtle);
 }
 
@@ -128,15 +132,17 @@
 }
 
 .metric-mini-label {
-    font-size: 0.65rem;
-    color: var(--text-muted);
+    font-size: 0.68rem;
+    color: var(--accent-primary);
+    font-weight: 700;
     text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .metric-mini-value {
     font-family: var(--font-mono);
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 1.05rem;
+    font-weight: 800;
     color: #ffffff;
 }
 
@@ -161,8 +167,8 @@
    ========================================================================== */
 /* Color Specifications Bar for Multi-Algorithm Comparison */
 .compare-color-legend-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
     padding: 12px 20px;
     display: flex;
@@ -171,6 +177,7 @@
     gap: 16px;
     flex-wrap: wrap;
     margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
 }
 
 .legend-header-title {
@@ -196,10 +203,10 @@
     gap: 8px;
     font-size: 0.8rem;
     color: var(--text-secondary);
-    background: rgba(15, 23, 42, 0.65);
+    background: var(--bg-card);
     padding: 5px 12px;
     border-radius: var(--radius-pill);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-subtle);
 }
 
 .color-spec-chip strong {
@@ -212,9 +219,9 @@
     top: 8px;
     right: 8px;
     z-index: 5;
-    background: rgba(9, 13, 22, 0.88);
+    background: rgba(28, 51, 52, 0.94);
     backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(218, 123, 147, 0.4);
     border-radius: var(--radius-pill);
     padding: 3px 10px;
     display: flex;
@@ -222,8 +229,9 @@
     gap: 10px;
     font-size: 0.72rem;
     font-family: var(--font-mono);
-    color: var(--text-muted);
+    color: #FFFFFF;
     pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .canvas-mini-legend span {
@@ -233,18 +241,19 @@
 }
 
 .mini-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     display: inline-block;
 }
 
 .compare-verdict-card {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(56, 189, 248, 0.12));
-    border: 1px solid rgba(16, 185, 129, 0.4);
+    background: linear-gradient(135deg, rgba(28, 51, 52, 0.9), rgba(46, 21, 27, 0.9));
+    border: 1px solid var(--accent-primary);
     border-radius: var(--radius-lg);
-    padding: 14px 20px;
+    padding: 16px 20px;
     animation: fadeIn 0.3s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
 .verdict-banner-inner {
@@ -254,13 +263,13 @@
 }
 
 .verdict-badge {
-    background: rgba(16, 185, 129, 0.2);
+    background: rgba(46, 213, 115, 0.2);
     color: var(--accent-emerald);
     padding: 4px 10px;
     border-radius: var(--radius-pill);
     font-weight: 700;
     font-size: 0.85rem;
-    border: 1px solid rgba(16, 185, 129, 0.4);
+    border: 1px solid rgba(46, 213, 115, 0.4);
     flex-shrink: 0;
 }
 
@@ -270,13 +279,14 @@
 }
 
 .perf-guide-card {
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
-    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: linear-gradient(135deg, #1C3334 0%, #2E151B 100%);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-lg);
     padding: 20px 24px;
     display: flex;
     flex-direction: column;
     gap: 14px;
+    box-shadow: var(--shadow-card);
 }
 
 .perf-guide-title {
@@ -302,8 +312,8 @@
 }
 
 .perf-concept-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
     padding: 14px 16px;
     display: flex;
@@ -320,7 +330,7 @@
 }
 
 .perf-concept-card.highlight-cyan {
-    border-left: 4px solid var(--accent-cyan);
+    border-left: 4px solid var(--accent-primary);
 }
 
 .perf-concept-title {
@@ -334,25 +344,26 @@
 
 .perf-concept-desc {
     font-size: 0.8rem;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     line-height: 1.5;
 }
 
 .perf-verdict-box {
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(139, 92, 246, 0.12));
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: linear-gradient(135deg, #1C3334 0%, #2E151B 100%);
+    border: 1px solid var(--accent-primary);
     border-radius: var(--radius-lg);
     padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 6px;
     margin-top: 10px;
+    box-shadow: var(--shadow-card);
 }
 
 .perf-verdict-title {
     font-size: 0.95rem;
     font-weight: 700;
-    color: var(--accent-cyan);
+    color: var(--accent-primary);
     display: flex;
     align-items: center;
     gap: 8px;

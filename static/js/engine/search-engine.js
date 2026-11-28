@@ -8,17 +8,17 @@ export class SearchVisualizer {
         this.canvas = canvasElement;
         this.ctx = canvasElement.getContext('2d');
         this.theme = {
-            bg: '#0d1117',
-            cellDefault: '#161e2e',
-            cellBorder: '#27354f',
-            cellEliminated: '#0f141f',
-            cellEliminatedBorder: '#1c2433',
-            cellActive: '#f59e0b',
-            cellFound: '#10b981',
-            text: '#94a3b8',
-            dimText: '#475569',
-            valueText: '#f8fafc',
-            pointer: '#38bdf8'
+            bg: '#16222A',
+            cellDefault: '#1C3334',
+            cellBorder: '#376E6F',
+            cellEliminated: '#10171D',
+            cellEliminatedBorder: 'rgba(55, 110, 111, 0.25)',
+            cellActive: '#F59E0B',
+            cellFound: '#2ED573',
+            text: '#E5D7CA',
+            dimText: '#566673',
+            valueText: '#FFFFFF',
+            pointer: '#DA7B93'
         };
         this.resize();
         window.addEventListener('resize', () => this.resize());

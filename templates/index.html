@@ -9,210 +9,6 @@
     <!-- Typography: Garnet (falls back to Arial if the font is not installed) -->
     <!-- Garnet is used as the primary typeface; install Garnet locally if it is not available on the system. -->
 
-    <!-- Updated Design System Core Stylesheet Injection -->
-    <style>
-        :root {
-            /* Brown and gold colour palette */
-            --bg-main: #2F4454;
-            --bg-card: #2E151B;
-            --bg-primary: #2F4454;
-            --bg-surface: #2E151B;
-            --bg-elevated: #1C3334;
-
-            /* Brand and accent colours */
-            --primary: #DA7B93;
-            --secondary: #1C3334;
-            --accent-blue: #DA7B93;
-            --accent-olive: #1C3334;
-            --accent-sage: #376E6F;
-            --accent-sand: #DA7B93;
-            --accent-primary: #DA7B93;
-            --accent-secondary: #376E6F;
-
-            /* Text */
-            --text-primary: #FFFFFF;
-            --text-secondary: #FFFFFF;
-
-            /* Borders */
-            --border: rgba(222, 158, 72, 0.30);
-            --border-subtle: rgba(255, 255, 255, 0.14);
-
-            /* Typography */
-            --font-main: 'Garnet', 'Arial', sans-serif;
-            --font-heading: 'Garnet', 'Arial', sans-serif;
-            --font-sans: 'Garnet', 'Arial', sans-serif;
-            --font-mono: 'IBM Plex Mono', monospace;
-
-            /* Shadows */
-            --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.24);
-
-            /* Status feedback */
-            --success: #DA7B93;
-            --warning: #DA7B93;
-            --error: #DA7B93;
-        }
-
-        body {
-            font-family: var(--font-main);
-            background: var(--bg-main);
-            color: var(--text-primary);
-            margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6,
-        .brand-logo span:not(.brand-version) {
-            font-family: var(--font-heading);
-            color: var(--text-primary);
-            font-weight: 700;
-        }
-
-        .font-mono,
-        pre,
-        code,
-        .metric-strip-val,
-        .comp-metric-value,
-        .step-counter-pill {
-            font-family: var(--font-mono);
-        }
-
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-        }
-
-        .primary-button {
-            background: var(--primary);
-            color: #FFFFFF;
-            border: none;
-            border-radius: 9px;
-            padding: 8px 16px;
-            font-family: var(--font-main);
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.2s ease;
-        }
-
-        .primary-button:hover {
-            opacity: 0.9;
-        }
-
-        .secondary-button {
-            background: var(--secondary);
-            color: #FFFFFF;
-            border: none;
-            border-radius: 9px;
-            padding: 8px 16px;
-            font-family: var(--font-main);
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.2s ease;
-        }
-
-        .secondary-button:hover {
-            opacity: 0.9;
-        }
-
-        /* Surface overrides for layout components */
-        .app-navbar {
-            background-color: var(--bg-card);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .app-view,
-        .hero-preview-card,
-        .landing-cat-card,
-        .pipeline-card,
-        .visualizer-stage-card,
-        .workspace-step-banner,
-        .code-viewer-panel,
-        .theory-overview-panel,
-        .compare-chart-card,
-        .compare-verdict-card,
-        .perf-guide-card,
-        .perf-concept-card,
-        .perf-verdict-box,
-        .dash-section-card,
-        .dash-stat-card,
-        .modal-dialog {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            box-shadow: var(--shadow-subtle);
-        }
-
-        .workspace-user-input-card,
-        .app-footer {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border);
-        }
-
-        .btn-primary {
-            background: var(--primary) !important;
-            color: #FFFFFF;
-            border: none;
-            border-radius: 9px;
-            font-family: var(--font-main);
-            font-weight: 600;
-            padding: 8px 16px;
-        }
-
-        .btn-secondary {
-            background: var(--bg-elevated);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-            border-radius: 9px;
-        }
-
-        .btn-outline {
-            background-color: transparent;
-            color: var(--text-secondary);
-            border: 1px solid var(--border);
-            border-radius: 9px;
-        }
-
-        .btn-outline:hover {
-            color: var(--primary);
-            border-color: var(--primary);
-        }
-
-        /* Text utilities */
-        .text-cyan {
-            color: var(--accent-blue) !important;
-        }
-
-        .text-indigo {
-            color: var(--primary) !important;
-        }
-
-        .text-emerald,
-        .text-success {
-            color: var(--primary) !important;
-        }
-
-        .text-amber,
-        .text-warning {
-            color: var(--accent-sand) !important;
-        }
-
-        .text-rose,
-        .text-error {
-            color: var(--secondary) !important;
-        }
-
-        .text-secondary,
-        .text-muted {
-            color: var(--text-secondary) !important;
-        }
-    </style>
-
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/static/css/main.css">
     <link rel="stylesheet" href="/static/css/landing.css">
@@ -222,14 +18,82 @@
     <link rel="stylesheet" href="/static/css/learn.css">
     <link rel="stylesheet" href="/static/css/dashboard.css">
 
-    <!-- Final Slate, Burgundy, Rose & Teal Theme Overrides -->
+    <!-- Unified Custom Design System: Deep Ocean Slate, Rich Midnight Wine, Deep Pine Emerald & Orchid Rose -->
     <style>
-        body {
-            background: #2F4454 !important;
-            color: #FFFFFF !important;
+        :root {
+            --bg-main: #2F4454;
+            --bg-base: #2F4454;
+            --bg-card: #2E151B;
+            --bg-surface: #2E151B;
+            --bg-elevated: #1C3334;
+            --bg-input: #1C3334;
+            --bg-canvas: #16222A;
+
+            --primary: #DA7B93;
+            --secondary: #376E6F;
+            --accent-primary: #DA7B93;
+            --accent-secondary: #376E6F;
+            --accent-amber: #F59E0B;
+            --accent-rose: #FF4757;
+            --accent-emerald: #2ED573;
+            --accent-blue: #38BDF8;
+
+            --text-primary: #FFFFFF;
+            --text-secondary: #E5D7CA;
+            --text-muted: #9EABB4;
+
+            --border: rgba(218, 123, 147, 0.28);
+            --border-subtle: rgba(218, 123, 147, 0.22);
+            --border-strong: rgba(218, 123, 147, 0.48);
+
+            --font-main: 'Garnet', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-heading: 'Garnet', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.38);
         }
 
-        /* Keep all major application views on the dark brown canvas. */
+        body {
+            font-family: var(--font-main);
+            background-color: #2F4454 !important;
+            color: #FFFFFF;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, h6,
+        .brand-logo,
+        .brand-logo span:not(.brand-version),
+        .section-heading,
+        .hero-title,
+        .workspace-algo-title,
+        .dash-section-title,
+        .chapter-title {
+            font-family: var(--font-heading);
+            color: #FFFFFF !important;
+            font-weight: 700;
+        }
+
+        p, li, label,
+        .footer-text,
+        .footer-links a {
+            color: #E5D7CA;
+        }
+
+        .text-secondary, .text-muted {
+            color: #E5D7CA !important;
+        }
+
+        /* High-contrast status accents */
+        .text-cyan { color: #DA7B93 !important; }
+        .text-indigo { color: #DA7B93 !important; }
+        .text-emerald, .text-success { color: #2ED573 !important; }
+        .text-amber, .text-warning { color: #F59E0B !important; }
+        .text-rose, .text-error { color: #FF4757 !important; }
+        .text-purple { color: #C084FC !important; }
+
+        /* Main application views */
         .app-view,
         main,
         .page-content,
@@ -241,24 +105,19 @@
         .learn-layout,
         .dashboard-layout {
             background-color: #2F4454 !important;
-            color: #FFFFFF;
         }
 
-        /* Cards, panels, navigation and modal surfaces. */
+        /* Cards, panels, navigation and modal surfaces */
         .card,
         .app-navbar,
         .hero-preview-card,
         .landing-cat-card,
         .pipeline-card,
         .visualizer-stage-card,
-        .workspace-step-banner,
         .code-viewer-panel,
         .theory-overview-panel,
+        .compare-item-card,
         .compare-chart-card,
-        .compare-verdict-card,
-        .perf-guide-card,
-        .perf-concept-card,
-        .perf-verdict-box,
         .dash-section-card,
         .dash-stat-card,
         .modal-dialog,
@@ -269,111 +128,138 @@
         .quiz-summary-card,
         .quiz-explanation-box {
             background-color: #2E151B !important;
-            color: #FFFFFF;
-            border-color: rgba(222, 158, 72, 0.30) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 14px;
+            box-shadow: var(--shadow-card);
         }
 
-        .app-navbar,
+        .app-navbar {
+            background-color: #2E151B !important;
+            border-bottom: 1px solid var(--border-strong) !important;
+        }
+
         .app-footer {
             background-color: #2E151B !important;
-            border-color: #376E6F !important;
+            border-top: 1px solid var(--border) !important;
         }
 
-        /* Text */
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6,
-        .brand-logo,
-        .brand-logo span:not(.brand-version),
-        .nav-link,
-        .nav-user-label,
-        .section-heading,
-        .hero-title,
-        .workspace-algo-title,
-        .dash-section-title,
-        .chapter-title {
-            color: #FFFFFF !important;
+        /* Elevated bars & toolbars */
+        .workspace-step-banner,
+        .workspace-metrics-strip,
+        .compare-item-header,
+        .compare-item-metrics,
+        .compare-color-legend-card,
+        .hero-preview-header,
+        .modal-header,
+        .modal-footer {
+            background-color: #1C3334 !important;
+            border-color: var(--border) !important;
         }
 
-        p,
-        li,
-        label,
-        .text-secondary,
-        .text-muted,
-        .footer-text,
-        .footer-links a {
-            color: #FFFFFF;
+        /* High-contrast canvas stage */
+        .stage-canvas-wrapper,
+        .compare-canvas-wrap,
+        .hero-canvas-wrap {
+            background-color: #16222A !important;
+            border: 1px solid var(--border-subtle);
         }
 
-        /* Gold primary actions and rust secondary actions. */
+        /* Primary action button with vibrant orchid gradient */
         .primary-button,
-        .btn-primary,
+        .btn-primary {
+            background: linear-gradient(135deg, #DA7B93 0%, #B8506C 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.25) !important;
+            box-shadow: 0 4px 14px rgba(218, 123, 147, 0.4) !important;
+            border-radius: 9px;
+            font-weight: 600;
+            padding: 8px 18px;
+            transition: all 0.2s ease;
+        }
+
         .primary-button:hover,
         .btn-primary:hover {
-            background: #DA7B93 !important;
-            color: #2F4454 !important;
-            border-color: #DA7B93 !important;
+            background: linear-gradient(135deg, #E68FA6 0%, #C95D7A 100%) !important;
+            box-shadow: 0 6px 18px rgba(218, 123, 147, 0.55) !important;
+            transform: translateY(-1px);
         }
 
+        /* Secondary action button with seafoam sage teal */
         .secondary-button,
         .btn-secondary {
             background: #376E6F !important;
             color: #FFFFFF !important;
-            border: 1px solid #DA7B93 !important;
+            border: 1px solid #1C3334 !important;
+            border-radius: 9px;
+            font-weight: 600;
+            padding: 8px 16px;
+            transition: all 0.2s ease;
         }
 
+        .secondary-button:hover,
+        .btn-secondary:hover {
+            background: #438485 !important;
+            border-color: #DA7B93 !important;
+            transform: translateY(-1px);
+        }
+
+        /* Outline button with crisp rose border */
         .btn-outline {
             background: transparent !important;
             color: #DA7B93 !important;
             border: 1px solid #DA7B93 !important;
+            border-radius: 9px;
+            font-weight: 600;
+            transition: all 0.2s ease;
         }
 
-        .btn-outline:hover,
-        .nav-link:hover,
+        .btn-outline:hover {
+            background: rgba(218, 123, 147, 0.2) !important;
+            color: #FFFFFF !important;
+            transform: translateY(-1px);
+        }
+
+        /* Navigation Links */
+        .nav-link {
+            color: #E5D7CA !important;
+            transition: all 0.15s ease;
+        }
+
+        .nav-link:hover {
+            color: #FFFFFF !important;
+            background-color: #1C3334 !important;
+        }
+
         .nav-link.active {
-            color: #DA7B93 !important;
+            color: #FFFFFF !important;
+            background-color: #1C3334 !important;
+            border: 1px solid #DA7B93 !important;
+        }
+
+        /* Form Controls */
+        input, select, textarea,
+        .form-input, .form-select, .form-textarea,
+        .user-input-field {
+            background-color: #1C3334 !important;
+            color: #FFFFFF !important;
+            border: 1px solid var(--border-strong) !important;
+            border-radius: 8px;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #9EABB4 !important;
+        }
+
+        input:focus, select:focus, textarea:focus,
+        .user-input-field:focus {
             border-color: #DA7B93 !important;
+            box-shadow: 0 0 0 2px rgba(218, 123, 147, 0.35) !important;
         }
 
-        /* Form controls */
-        input,
-        select,
-        textarea,
-        .form-input,
-        .form-select,
-        .form-textarea {
-            background-color: #2F4454 !important;
-            color: #FFFFFF !important;
-            border-color: rgba(222, 158, 72, 0.45) !important;
-        }
-
-        input::placeholder,
-        textarea::placeholder {
-            color: #FFFFFF !important;
-        }
-
-        /* Gold highlights and status accents. */
-        .text-cyan,
-        .text-indigo,
-        .text-emerald,
-        .text-success,
-        .text-amber,
-        .text-warning,
-        .text-rose,
-        .text-error {
-            color: #DA7B93 !important;
-        }
-
-        .app-footer {
-            color: #FFFFFF !important;
-            border-top: 1px solid #376E6F !important;
-        }
-
-        .modal-overlay {
-            background: rgba(0, 0, 0, 0.72) !important;
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
         }
 
         ::-webkit-scrollbar-track {
@@ -387,48 +273,6 @@
 
         ::-webkit-scrollbar-thumb:hover {
             background: #DA7B93;
-        }
-
-        ::selection {
-            background: #DA7B93;
-            color: #2F4454;
-        }
-
-        /* Requested typography and universal white text */
-        html,
-        body,
-        body * {
-            font-family: 'Garnet', 'Arial', sans-serif !important;
-            color: #FFFFFF !important;
-        }
-
-        /* Rose primary actions, teal secondary actions, always white labels. */
-        .primary-button,
-        .btn-primary,
-        .primary-button:hover,
-        .btn-primary:hover {
-            background: #DA7B93 !important;
-            color: #FFFFFF !important;
-            border-color: #DA7B93 !important;
-        }
-
-        .secondary-button,
-        .btn-secondary {
-            background: #376E6F !important;
-            color: #FFFFFF !important;
-            border-color: #1C3334 !important;
-        }
-
-        .btn-outline {
-            color: #FFFFFF !important;
-            border-color: #DA7B93 !important;
-        }
-
-        .btn-outline:hover,
-        .nav-link:hover,
-        .nav-link.active {
-            color: #FFFFFF !important;
-            background-color: #1C3334 !important;
         }
 
         ::selection {
@@ -467,8 +311,8 @@
             </ul>
 
             <div class="nav-actions">
-                <span class="nav-user-label" id="nav-user-label">Guest Mode</span>
-                <button class="primary-button btn-sm" id="nav-auth-btn">Sign In / Register</button>
+                <span class="nav-user-label hidden" id="nav-user-label"></span>
+                <button class="primary-button btn-sm hidden" id="nav-auth-btn"></button>
                 <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Navigation">☰</button>
             </div>
         </div>
@@ -1281,14 +1125,14 @@
                 <div class="dash-welcome-info">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <h2 class="dash-welcome-title" id="dash-welcome-title">Welcome</h2>
-                        <span class="status-pill badge-guest" id="dash-user-badge">Guest Session</span>
+                        <span class="status-pill badge-guest hidden" id="dash-user-badge"></span>
                     </div>
                     <p class="text-secondary" style="font-size: 0.9rem;">
                         Real-time analytics and history tracked across your active session.
                     </p>
                 </div>
                 <div>
-                    <button class="secondary-button btn-sm" id="dash-btn-auth-action">Manage Account / Sign In</button>
+                    <button class="secondary-button btn-sm hidden" id="dash-btn-auth-action"></button>
                 </div>
             </div>
 

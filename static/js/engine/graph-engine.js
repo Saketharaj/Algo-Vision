@@ -23,23 +23,23 @@ export class GraphVisualizer {
         this.onGraphModified = null;
 
         this.theme = {
-            bg: '#0d1117',
-            nodeDefault: '#1e293b',
-            nodeBorder: '#475569',
-            nodeVisited: '#2e1065',
-            nodeVisitedBorder: '#8b5cf6',
-            nodeActive: '#b45309',
-            nodeActiveBorder: '#f59e0b',
-            nodePath: '#064e3b',
-            nodePathBorder: '#10b981',
-            edgeDefault: '#334155',
-            edgeActive: '#f59e0b',
-            edgePath: '#10b981',
-            text: '#f8fafc',
-            subText: '#94a3b8',
-            badgeBg: '#1e293b',
-            startRing: '#10b981',
-            targetRing: '#f43f5e'
+            bg: '#16222A',
+            nodeDefault: '#1C3334',
+            nodeBorder: '#376E6F',
+            nodeVisited: '#4A1D2B',
+            nodeVisitedBorder: '#DA7B93',
+            nodeActive: '#6B3B00',
+            nodeActiveBorder: '#F59E0B',
+            nodePath: '#0B4228',
+            nodePathBorder: '#2ED573',
+            edgeDefault: '#376E6F',
+            edgeActive: '#F59E0B',
+            edgePath: '#2ED573',
+            text: '#FFFFFF',
+            subText: '#E5D7CA',
+            badgeBg: '#1C3334',
+            startRing: '#2ED573',
+            targetRing: '#FF4757'
         };
 
         this._setupInteractions();

@@ -160,13 +160,13 @@ export class PerformanceView {
         if (typeof Chart === 'undefined') return;
 
         const colorMap = {
-            'bubble-sort': '#ef4444',
-            'selection-sort': '#f97316',
-            'insertion-sort': '#f59e0b',
-            'merge-sort': '#3b82f6',
-            'quick-sort': '#06b6d4',
-            'heap-sort': '#8b5cf6',
-            'counting-sort': '#10b981'
+            'bubble-sort': '#FF4757',
+            'selection-sort': '#FFA502',
+            'insertion-sort': '#F59E0B',
+            'merge-sort': '#38BDF8',
+            'quick-sort': '#DA7B93',
+            'heap-sort': '#A855F7',
+            'counting-sort': '#2ED573'
         };
 
         const labels = this.sizes.map(s => `N=${s}`);
@@ -175,11 +175,11 @@ export class PerformanceView {
         const opsDatasets = Object.entries(results).map(([algo, rows]) => ({
             label: algo.replace('-', ' ').toUpperCase(),
             data: rows.map(r => r.operations),
-            borderColor: colorMap[algo] || '#94a3b8',
-            backgroundColor: colorMap[algo] || '#94a3b8',
-            tension: 0.2,
-            borderWidth: 2,
-            pointRadius: 4
+            borderColor: colorMap[algo] || '#E5D7CA',
+            backgroundColor: colorMap[algo] || '#E5D7CA',
+            tension: 0.25,
+            borderWidth: 2.5,
+            pointRadius: 4.5
         }));
 
         const opsCanvas = document.getElementById('perf-chart-ops');
@@ -192,12 +192,12 @@ export class PerformanceView {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { labels: { color: '#94a3b8', font: { family: 'Inter', size: 11 } } },
-                        tooltip: { backgroundColor: '#1e293b', borderColor: '#334155', borderWidth: 1 }
+                        legend: { labels: { color: '#FFFFFF', font: { family: 'Inter', size: 11, weight: '600' } } },
+                        tooltip: { backgroundColor: '#2E151B', borderColor: '#DA7B93', borderWidth: 1, titleColor: '#FFFFFF', bodyColor: '#E5D7CA' }
                     },
                     scales: {
-                        x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-                        y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+                        x: { ticks: { color: '#E5D7CA' }, grid: { color: 'rgba(55, 110, 111, 0.25)' } },
+                        y: { ticks: { color: '#E5D7CA' }, grid: { color: 'rgba(55, 110, 111, 0.25)' } }
                     }
                 }
             });
@@ -207,11 +207,11 @@ export class PerformanceView {
         const timeDatasets = Object.entries(results).map(([algo, rows]) => ({
             label: algo.replace('-', ' ').toUpperCase(),
             data: rows.map(r => r.time_ms),
-            borderColor: colorMap[algo] || '#94a3b8',
-            backgroundColor: colorMap[algo] || '#94a3b8',
-            tension: 0.2,
-            borderWidth: 2,
-            pointRadius: 4
+            borderColor: colorMap[algo] || '#E5D7CA',
+            backgroundColor: colorMap[algo] || '#E5D7CA',
+            tension: 0.25,
+            borderWidth: 2.5,
+            pointRadius: 4.5
         }));
 
         const timeCanvas = document.getElementById('perf-chart-time');
@@ -224,12 +224,12 @@ export class PerformanceView {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { labels: { color: '#94a3b8', font: { family: 'Inter', size: 11 } } },
-                        tooltip: { backgroundColor: '#1e293b', borderColor: '#334155', borderWidth: 1 }
+                        legend: { labels: { color: '#FFFFFF', font: { family: 'Inter', size: 11, weight: '600' } } },
+                        tooltip: { backgroundColor: '#2E151B', borderColor: '#DA7B93', borderWidth: 1, titleColor: '#FFFFFF', bodyColor: '#E5D7CA' }
                     },
                     scales: {
-                        x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-                        y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+                        x: { ticks: { color: '#E5D7CA' }, grid: { color: 'rgba(55, 110, 111, 0.25)' } },
+                        y: { ticks: { color: '#E5D7CA' }, grid: { color: 'rgba(55, 110, 111, 0.25)' } }
                     }
                 }
             });
