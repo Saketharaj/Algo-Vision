@@ -125,7 +125,7 @@ export class WorkspaceView {
         document.getElementById('workspace-algo-desc').textContent = algo.description;
         document.getElementById('workspace-badge-category').textContent = algo.category.toUpperCase();
         document.getElementById('workspace-badge-difficulty').textContent = algo.difficulty;
-        
+
         // Update bookmark button
         const bmBtn = document.getElementById('workspace-bookmark-btn');
         if (bmBtn) {
@@ -577,9 +577,9 @@ export class WorkspaceView {
         lines.forEach((line, idx) => {
             const lineNum = idx + 1;
             html += `<div class="code-line" data-line="${lineNum}">` +
-                    `<span class="line-number">${lineNum}</span>` +
-                    `<span class="line-content">${this.escapeHtml(line)}</span>` +
-                    `</div>`;
+                `<span class="line-number">${lineNum}</span>` +
+                `<span class="line-content">${this.escapeHtml(line)}</span>` +
+                `</div>`;
         });
 
         container.innerHTML = html;

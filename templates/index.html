@@ -50,9 +50,12 @@
             --accent-cyan: #DA7B93;
 
             /* Visualizer Functional States */
-            --accent-amber: #F59E0B;   /* Active comparison */
-            --accent-rose: #FF4757;    /* Active swap/write */
-            --accent-emerald: #2ED573; /* Completed / Sorted */
+            --accent-amber: #F59E0B;
+            /* Active comparison */
+            --accent-rose: #FF4757;
+            /* Active swap/write */
+            --accent-emerald: #2ED573;
+            /* Completed / Sorted */
 
             /* Typography & High Contrast */
             --text-primary: #FFFFFF;
@@ -83,7 +86,12 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        h1, h2, h3, h4, h5, h6,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
         .brand-logo,
         .brand-logo span:not(.brand-version),
         .section-heading,
@@ -97,23 +105,46 @@
             letter-spacing: -0.015em;
         }
 
-        p, li, label,
+        p,
+        li,
+        label,
         .footer-text,
         .footer-links a {
             color: #E5D7CA;
         }
 
-        .text-secondary, .text-muted {
+        .text-secondary,
+        .text-muted {
             color: #E5D7CA !important;
         }
 
         /* Functional state text accents */
-        .text-cyan { color: #DA7B93 !important; }
-        .text-indigo { color: #DA7B93 !important; }
-        .text-emerald, .text-success { color: #2ED573 !important; }
-        .text-amber, .text-warning { color: #F59E0B !important; }
-        .text-rose, .text-error { color: #FF4757 !important; }
-        .text-purple { color: #C084FC !important; }
+        .text-cyan {
+            color: #DA7B93 !important;
+        }
+
+        .text-indigo {
+            color: #DA7B93 !important;
+        }
+
+        .text-emerald,
+        .text-success {
+            color: #2ED573 !important;
+        }
+
+        .text-amber,
+        .text-warning {
+            color: #F59E0B !important;
+        }
+
+        .text-rose,
+        .text-error {
+            color: #FF4757 !important;
+        }
+
+        .text-purple {
+            color: #C084FC !important;
+        }
 
         /* Dominant Background (Slate Blue ~45%) */
         .app-view,
@@ -295,8 +326,12 @@
         }
 
         /* Form Controls */
-        input, select, textarea,
-        .form-input, .form-select, .form-textarea,
+        input,
+        select,
+        textarea,
+        .form-input,
+        .form-select,
+        .form-textarea,
         .user-input-field {
             background-color: #152728 !important;
             color: #FFFFFF !important;
@@ -304,11 +339,14 @@
             border-radius: var(--radius-md);
         }
 
-        input::placeholder, textarea::placeholder {
+        input::placeholder,
+        textarea::placeholder {
             color: #9EABB4 !important;
         }
 
-        input:focus, select:focus, textarea:focus,
+        input:focus,
+        select:focus,
+        textarea:focus,
         .user-input-field:focus {
             border-color: #DA7B93 !important;
             box-shadow: 0 0 0 2px rgba(218, 123, 147, 0.3) !important;
@@ -579,10 +617,14 @@
                     <div class="canvas-corner-legend" id="workspace-canvas-legend">
                         <span class="legend-title">Color Guide:</span>
                         <div class="legend-items" id="legend-items-container">
-                            <span class="legend-item" title="Yellow: Elements actively compared"><span class="legend-dot dot-compare"></span> Comparing</span>
-                            <span class="legend-item" title="Red: Elements actively swapped or overwritten"><span class="legend-dot dot-swap"></span> Swapping</span>
-                            <span class="legend-item" title="Green: Element locked in sorted position"><span class="legend-dot dot-sorted"></span> Sorted</span>
-                            <span class="legend-item" title="Blue: Default unsorted element"><span class="legend-dot dot-default"></span> Unsorted</span>
+                            <span class="legend-item" title="Yellow: Elements actively compared"><span
+                                    class="legend-dot dot-compare"></span> Comparing</span>
+                            <span class="legend-item" title="Red: Elements actively swapped or overwritten"><span
+                                    class="legend-dot dot-swap"></span> Swapping</span>
+                            <span class="legend-item" title="Green: Element locked in sorted position"><span
+                                    class="legend-dot dot-sorted"></span> Sorted</span>
+                            <span class="legend-item" title="Blue: Default unsorted element"><span
+                                    class="legend-dot dot-default"></span> Unsorted</span>
                         </div>
                     </div>
 
@@ -806,10 +848,14 @@
             <div class="compare-color-legend-card card">
                 <span class="legend-header-title">🎨 Color Guide Specifications:</span>
                 <div class="legend-chips-row">
-                    <span class="color-spec-chip"><span class="legend-dot dot-compare"></span> <strong>Yellow / Amber:</strong> Comparing Elements (A[i] vs A[j])</span>
-                    <span class="color-spec-chip"><span class="legend-dot dot-swap"></span> <strong>Red / Rose:</strong> Swapping / Writing in Memory</span>
-                    <span class="color-spec-chip"><span class="legend-dot dot-sorted"></span> <strong>Green / Emerald:</strong> Confirmed In Sorted Position</span>
-                    <span class="color-spec-chip"><span class="legend-dot dot-default"></span> <strong>Navy / Blue:</strong> Unsorted / Waiting</span>
+                    <span class="color-spec-chip"><span class="legend-dot dot-compare"></span> <strong>Yellow /
+                            Amber:</strong> Comparing Elements (A[i] vs A[j])</span>
+                    <span class="color-spec-chip"><span class="legend-dot dot-swap"></span> <strong>Red / Rose:</strong>
+                        Swapping / Writing in Memory</span>
+                    <span class="color-spec-chip"><span class="legend-dot dot-sorted"></span> <strong>Green /
+                            Emerald:</strong> Confirmed In Sorted Position</span>
+                    <span class="color-spec-chip"><span class="legend-dot dot-default"></span> <strong>Navy /
+                            Blue:</strong> Unsorted / Waiting</span>
                 </div>
             </div>
 
