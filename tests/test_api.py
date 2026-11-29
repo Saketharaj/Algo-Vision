@@ -49,6 +49,9 @@ class AlgoVisionApiTestCase(unittest.TestCase):
         res_vendor = self.client.get("/static/vendor/chart.umd.js")
         self.assertEqual(res_vendor.status_code, 200)
 
+        res_d3 = self.client.get("/static/vendor/d3.min.js")
+        self.assertEqual(res_d3.status_code, 200)
+
     def test_algorithms_catalog(self):
         res = self.client.get("/api/algorithms")
         self.assertEqual(res.status_code, 200)

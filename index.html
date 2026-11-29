@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -588,7 +588,7 @@
 
                     <canvas id="workspace-sort-canvas"></canvas>
                     <canvas id="workspace-search-canvas" class="hidden"></canvas>
-                    <canvas id="workspace-graph-canvas" class="hidden"></canvas>
+                    <svg id="workspace-graph-svg" class="workspace-graph-svg hidden"></svg>
                 </div>
 
                 <!-- Step Description Callout Banner -->
@@ -1410,6 +1410,7 @@
     </footer>
 
     <!-- Vendor Scripts -->
+    <script src="static/vendor/d3.min.js"></script>
     <script src="static/vendor/chart.umd.js"></script>
     <script src="static/vendor/lucide.min.js"></script>
 

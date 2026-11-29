@@ -161,7 +161,8 @@
     border-bottom: 1px solid var(--border-subtle);
 }
 
-.stage-canvas-wrapper canvas {
+.stage-canvas-wrapper canvas,
+.stage-canvas-wrapper svg {
     width: 100%;
     height: 100%;
     display: block;
@@ -436,6 +437,60 @@
     background-color: var(--accent-cyan);
     color: var(--text-inverse);
     font-weight: 600;
+}
+
+/* D3.js & SVG Graph Visualizer Vector Engine */
+.workspace-graph-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #16222A;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.graph-edge-line {
+    transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+.graph-edge-pulse.edge-traveling-wave {
+    stroke-dasharray: 8 6;
+    animation: edgeTravelingWave 1.2s linear infinite;
+}
+
+@keyframes edgeTravelingWave {
+    from {
+        stroke-dashoffset: 28;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.graph-node {
+    cursor: grab;
+    transition: opacity 0.2s ease;
+}
+
+.graph-node:active {
+    cursor: grabbing;
+}
+
+.graph-node-circle {
+    transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.graph-node:hover .graph-node-circle {
+    stroke: var(--accent-rose, #DA7B93);
+}
+
+.graph-weight-group rect {
+    transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.graph-weight-group:hover rect {
+    fill: var(--bg-hover, #233b47);
+    stroke: var(--accent-rose, #DA7B93);
 }
 
 /* Workspace Lower Split: Code & Theory */

@@ -1,13 +1,19 @@
 /**
- * AlgoVision - Interactive Graph Visualizer & Manipulation Engine
- * Supports drag-and-drop node placement, dynamic edge creation with weights,
- * start/target node selection, interactive presets, and step-by-step traversal animations.
+ * AlgoVision - Interactive D3.js & SVG Graph Engine
+ * 
+ * Features:
+ * - Crisp vector rendering with dynamic SVG elements, glow filters & markers
+ * - D3.js zoom & pan (scaleExtent [0.4, 2.5]) with double-click reset
+ * - Smooth drag-and-drop node physics using d3.drag()
+ * - Traveling wave dash animation along active traversal edges (stroke-dashoffset)
+ * - Interactive modes: MOVE, ADD_NODE, ADD_EDGE, SET_START, SET_TARGET
+ * - Presets: network, tree, cycle, disconnected
+ * - Color-coded step execution for BFS, DFS, Dijkstra, and A* pathfinding
+ * - High-contrast palette: Slate Blue (#2F4454), Deep Teal (#1C3334), Burgundy (#2E151B), Muted Teal (#376E6F), Rose (#DA7B93)
  */
 
 export class GraphVisualizer {
-    constructor(canvasElement) {
-        this.canvas = canvasElement;
-        this.ctx = canvasElement.getContext('2d');
+    constructor(element) {
         this.nodes = [];
         this.edges = [];
         this.startNodeId = null;
@@ -15,19 +21,18 @@ export class GraphVisualizer {
         this.mode = 'MOVE'; // 'MOVE', 'ADD_NODE', 'ADD_EDGE', 'SET_START', 'SET_TARGET'
 
         this.selectedSourceNode = null;
-        this.draggedNode = null;
-        this.dragOffset = { x: 0, y: 0 };
         this.lastStep = null;
         this.nodeRadius = 22;
-
         this.onGraphModified = null;
+        this.d3 = (typeof window !== 'undefined' && window.d3) ? window.d3 : null;
 
+        // Custom palette matching AlgoVision Design System
         this.theme = {
             bg: '#16222A',
             nodeDefault: '#1C3334',
             nodeBorder: '#376E6F',
             nodeVisited: '#2E151B',
-            nodeVisitedBorder: '#376E6F',
+            nodeVisitedBorder: '#DA7B93',
             nodeActive: '#7C4A03',
             nodeActiveBorder: '#F59E0B',
             nodePath: '#0F5132',
@@ -37,25 +42,227 @@ export class GraphVisualizer {
             edgePath: '#2ED573',
             text: '#FFFFFF',
             subText: '#E5D7CA',
-            badgeBg: '#1C3334',
             startRing: '#2ED573',
-            targetRing: '#FF4757'
+            targetRing: '#FF4757',
+            sourceSelect: '#376E6F',
+            sourceSelectBorder: '#DA7B93'
         };
 
+        this._setupContainer(element);
+        this._setupD3Elements();
         this._setupInteractions();
         this.loadPreset('network');
         this.resize();
-        window.addEventListener('resize', () => this.resize());
 
-        if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
+        window.addEventListener('resize', () => this.resize());
+        if (typeof ResizeObserver !== 'undefined' && this.svgElement?.parentElement) {
             this.resizeObserver = new ResizeObserver(() => this.resize());
-            this.resizeObserver.observe(this.canvas.parentElement);
+            this.resizeObserver.observe(this.svgElement.parentElement);
         }
+    }
+
+    _setupContainer(element) {
+        if (!element) {
+            console.error('GraphVisualizer: container element not provided.');
+            return;
+        }
+
+        if (element.tagName && element.tagName.toLowerCase() === 'svg') {
+            this.svgElement = element;
+        } else {
+            // If canvas was passed, hide it and ensure SVG exists in parent
+            element.classList.add('hidden');
+            let existingSvg = element.parentElement?.querySelector('svg.workspace-graph-svg');
+            if (!existingSvg) {
+                existingSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                existingSvg.setAttribute('id', 'workspace-graph-svg');
+                existingSvg.setAttribute('class', 'workspace-graph-svg');
+                element.parentElement?.appendChild(existingSvg);
+            }
+            this.svgElement = existingSvg;
+        }
+
+        const d3 = this.d3 || window.d3;
+        if (!d3) {
+            console.warn('GraphVisualizer: D3 library not yet loaded on window. Ensure d3.min.js is imported.');
+            return;
+        }
+        this.svg = d3.select(this.svgElement);
+    }
+
+    _setupD3Elements() {
+        const d3 = this.d3 || window.d3;
+        if (!d3 || !this.svg) return;
+
+        this.svg.selectAll('*').remove();
+
+        // 1. Defs & Filters
+        const defs = this.svg.append('defs');
+
+        // Active Amber Glow Filter
+        const activeFilter = defs.append('filter')
+            .attr('id', 'glow-active')
+            .attr('x', '-30%').attr('y', '-30%')
+            .attr('width', '160%').attr('height', '160%');
+        activeFilter.append('feGaussianBlur')
+            .attr('stdDeviation', '4')
+            .attr('result', 'blur');
+        const activeMerge = activeFilter.append('feMerge');
+        activeMerge.append('feMergeNode').attr('in', 'blur');
+        activeMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+        // Shortest Path Emerald Glow Filter
+        const pathFilter = defs.append('filter')
+            .attr('id', 'glow-path')
+            .attr('x', '-30%').attr('y', '-30%')
+            .attr('width', '160%').attr('height', '160%');
+        pathFilter.append('feGaussianBlur')
+            .attr('stdDeviation', '4.5')
+            .attr('result', 'blur');
+        const pathMerge = pathFilter.append('feMerge');
+        pathMerge.append('feMergeNode').attr('in', 'blur');
+        pathMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+        // Subtle Drop Shadow for Nodes
+        const shadowFilter = defs.append('filter')
+            .attr('id', 'node-shadow')
+            .attr('x', '-20%').attr('y', '-20%')
+            .attr('width', '140%').attr('height', '140%');
+        shadowFilter.append('feDropShadow')
+            .attr('dx', '0')
+            .attr('dy', '2')
+            .attr('stdDeviation', '3')
+            .attr('flood-color', 'rgba(0, 0, 0, 0.45)');
+
+        // Background Click Surface
+        this.bgRect = this.svg.append('rect')
+            .attr('class', 'graph-background-surface')
+            .attr('width', '100%')
+            .attr('height', '100%')
+            .attr('fill', this.theme.bg)
+            .style('cursor', this.mode === 'MOVE' ? 'grab' : (this.mode === 'ADD_NODE' ? 'crosshair' : 'default'));
+
+        // Root Zoom Group
+        this.zoomRoot = this.svg.append('g').attr('class', 'graph-zoom-root');
+
+        // Layers inside zoom root
+        this.edgesLayer = this.zoomRoot.append('g').attr('class', 'graph-edges-layer');
+        this.previewLayer = this.zoomRoot.append('g').attr('class', 'graph-preview-layer');
+        this.nodesLayer = this.zoomRoot.append('g').attr('class', 'graph-nodes-layer');
+
+        // Empty state message
+        this.emptyMsg = this.zoomRoot.append('text')
+            .attr('class', 'graph-empty-message')
+            .attr('text-anchor', 'middle')
+            .attr('fill', this.theme.subText)
+            .attr('font-size', '14px')
+            .attr('font-family', 'Inter, sans-serif')
+            .attr('display', 'none')
+            .text('Graph is empty. Click "Add Node" to place nodes or select a preset.');
+    }
+
+    _setupInteractions() {
+        const d3 = this.d3 || window.d3;
+        if (!d3 || !this.svg) return;
+
+        // 1. D3 Zoom & Pan Behavior
+        this.zoomBehavior = d3.zoom()
+            .scaleExtent([0.4, 2.5])
+            .filter((event) => {
+                // In non-MOVE modes, disable background panning to avoid dragging conflicts
+                if (this.mode !== 'MOVE') return false;
+                // Don't pan if clicking directly on a node
+                if (event.target && event.target.closest('.graph-node')) return false;
+                return (!event.ctrlKey || event.type === 'wheel') && !event.button;
+            })
+            .on('zoom', (event) => {
+                this.zoomTransform = event.transform;
+                this.zoomRoot.attr('transform', event.transform);
+            });
+
+        this.svg.call(this.zoomBehavior);
+
+        // Double-click background to smoothly reset zoom
+        this.svg.on('dblclick.zoom', (event) => {
+            if (event.target.closest('.graph-node')) return;
+            this.resetZoom();
+        });
+
+        // 2. SVG Background Click for ADD_NODE and deselect
+        this.svg.on('click', (event) => {
+            if (event.target.closest('.graph-node')) return;
+
+            if (this.mode === 'ADD_NODE') {
+                const [x, y] = d3.pointer(event, this.zoomRoot.node());
+                this.addNode(x, y);
+            } else if (this.mode === 'ADD_EDGE') {
+                // Clicking background cancels source selection
+                if (this.selectedSourceNode) {
+                    this.selectedSourceNode = null;
+                    this._clearPreviewLine();
+                    this.render(this.lastStep);
+                }
+            }
+        });
+
+        // 3. Mousemove for edge drawing preview
+        this.svg.on('mousemove', (event) => {
+            if (this.mode === 'ADD_EDGE' && this.selectedSourceNode) {
+                const [x, y] = d3.pointer(event, this.zoomRoot.node());
+                this._drawPreviewLine(x, y);
+            }
+        });
+    }
+
+    resetZoom() {
+        const d3 = this.d3 || window.d3;
+        if (!d3 || !this.svg || !this.zoomBehavior) return;
+        this.svg.transition().duration(400).call(
+            this.zoomBehavior.transform,
+            d3.zoomIdentity
+        );
+    }
+
+    _drawPreviewLine(targetX, targetY) {
+        const src = this.nodes.find(n => n.id === this.selectedSourceNode);
+        if (!src) return;
+
+        let line = this.previewLayer.select('line.graph-preview-edge');
+        if (line.empty()) {
+            line = this.previewLayer.append('line')
+                .attr('class', 'graph-preview-edge')
+                .attr('stroke', this.theme.edgeActive)
+                .attr('stroke-width', 2.5)
+                .attr('stroke-dasharray', '6 4')
+                .attr('pointer-events', 'none');
+        }
+
+        line.attr('x1', src.x)
+            .attr('y1', src.y)
+            .attr('x2', targetX)
+            .attr('y2', targetY);
+    }
+
+    _clearPreviewLine() {
+        this.previewLayer.selectAll('*').remove();
     }
 
     setMode(mode) {
         this.mode = mode;
         this.selectedSourceNode = null;
+        this._clearPreviewLine();
+
+        if (this.bgRect) {
+            const cursorMap = {
+                MOVE: 'grab',
+                ADD_NODE: 'crosshair',
+                ADD_EDGE: 'pointer',
+                SET_START: 'pointer',
+                SET_TARGET: 'pointer'
+            };
+            this.bgRect.style('cursor', cursorMap[mode] || 'default');
+        }
+
         this.render(this.lastStep);
     }
 
@@ -72,30 +279,33 @@ export class GraphVisualizer {
     }
 
     resize() {
-        if (!this.canvas) return;
-        const rect = this.canvas.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        const w = rect.width > 0 ? rect.width : (this.canvas.parentElement?.clientWidth || 800);
+        if (!this.svgElement) return;
+        const rect = this.svgElement.getBoundingClientRect();
+        const w = rect.width > 0 ? rect.width : (this.svgElement.parentElement?.clientWidth || 800);
         const h = rect.height > 0 ? rect.height : 420;
 
         this.width = Math.max(300, w);
         this.height = Math.max(200, h);
-        this.canvas.width = this.width * dpr;
-        this.canvas.height = this.height * dpr;
-        this.ctx.resetTransform?.();
-        this.ctx.scale(dpr, dpr);
+
+        this.svgElement.setAttribute('width', '100%');
+        this.svgElement.setAttribute('height', '100%');
+
+        if (this.emptyMsg) {
+            this.emptyMsg.attr('x', this.width / 2).attr('y', this.height / 2);
+        }
+
         this.render(this.lastStep);
     }
 
     loadPreset(name) {
         if (name === 'network') {
             this.nodes = [
-                { id: 'A', label: 'A', x: 80, y: 160 },
-                { id: 'B', label: 'B', x: 220, y: 70 },
-                { id: 'C', label: 'C', x: 220, y: 250 },
-                { id: 'D', label: 'D', x: 380, y: 70 },
-                { id: 'E', label: 'E', x: 380, y: 250 },
-                { id: 'F', label: 'F', x: 520, y: 160 }
+                { id: 'A', label: 'A', x: 90, y: 170 },
+                { id: 'B', label: 'B', x: 230, y: 75 },
+                { id: 'C', label: 'C', x: 230, y: 265 },
+                { id: 'D', label: 'D', x: 390, y: 75 },
+                { id: 'E', label: 'E', x: 390, y: 265 },
+                { id: 'F', label: 'F', x: 530, y: 170 }
             ];
             this.edges = [
                 { from: 'A', to: 'B', weight: 4 },
@@ -112,13 +322,13 @@ export class GraphVisualizer {
             this.targetNodeId = 'F';
         } else if (name === 'tree') {
             this.nodes = [
-                { id: 'A', label: 'A', x: 300, y: 50 },
-                { id: 'B', label: 'B', x: 180, y: 140 },
-                { id: 'C', label: 'C', x: 420, y: 140 },
-                { id: 'D', label: 'D', x: 110, y: 250 },
-                { id: 'E', label: 'E', x: 230, y: 250 },
-                { id: 'F', label: 'F', x: 350, y: 250 },
-                { id: 'G', label: 'G', x: 470, y: 250 }
+                { id: 'A', label: 'A', x: 320, y: 55 },
+                { id: 'B', label: 'B', x: 190, y: 145 },
+                { id: 'C', label: 'C', x: 450, y: 145 },
+                { id: 'D', label: 'D', x: 120, y: 260 },
+                { id: 'E', label: 'E', x: 250, y: 260 },
+                { id: 'F', label: 'F', x: 380, y: 260 },
+                { id: 'G', label: 'G', x: 510, y: 260 }
             ];
             this.edges = [
                 { from: 'A', to: 'B', weight: 3 },
@@ -132,11 +342,11 @@ export class GraphVisualizer {
             this.targetNodeId = 'E';
         } else if (name === 'cycle') {
             this.nodes = [
-                { id: '1', label: '1', x: 160, y: 90 },
-                { id: '2', label: '2', x: 320, y: 60 },
-                { id: '3', label: '3', x: 460, y: 140 },
-                { id: '4', label: '4', x: 420, y: 270 },
-                { id: '5', label: '5', x: 220, y: 280 }
+                { id: '1', label: '1', x: 170, y: 95 },
+                { id: '2', label: '2', x: 330, y: 65 },
+                { id: '3', label: '3', x: 470, y: 145 },
+                { id: '4', label: '4', x: 430, y: 280 },
+                { id: '5', label: '5', x: 230, y: 290 }
             ];
             this.edges = [
                 { from: '1', to: '2', weight: 3 },
@@ -150,11 +360,11 @@ export class GraphVisualizer {
             this.targetNodeId = '4';
         } else if (name === 'disconnected') {
             this.nodes = [
-                { id: 'A', label: 'A', x: 120, y: 100 },
-                { id: 'B', label: 'B', x: 240, y: 100 },
-                { id: 'C', label: 'C', x: 180, y: 220 },
-                { id: 'X', label: 'X', x: 400, y: 150 },
-                { id: 'Y', label: 'Y', x: 520, y: 150 }
+                { id: 'A', label: 'A', x: 130, y: 110 },
+                { id: 'B', label: 'B', x: 250, y: 110 },
+                { id: 'C', label: 'C', x: 190, y: 230 },
+                { id: 'X', label: 'X', x: 420, y: 160 },
+                { id: 'Y', label: 'Y', x: 540, y: 160 }
             ];
             this.edges = [
                 { from: 'A', to: 'B', weight: 3 },
@@ -165,7 +375,9 @@ export class GraphVisualizer {
             this.startNodeId = 'A';
             this.targetNodeId = 'Y';
         }
+
         this.lastStep = null;
+        this.resetZoom();
         this.render();
         if (this.onGraphModified) this.onGraphModified();
     }
@@ -176,6 +388,7 @@ export class GraphVisualizer {
         this.startNodeId = null;
         this.targetNodeId = null;
         this.lastStep = null;
+        this._clearPreviewLine();
         this.render();
         if (this.onGraphModified) this.onGraphModified();
     }
@@ -184,8 +397,10 @@ export class GraphVisualizer {
         const nextLetter = String.fromCharCode(65 + this.nodes.length);
         const id = this.nodes.some(n => n.id === nextLetter) ? `N${this.nodes.length + 1}` : nextLetter;
         this.nodes.push({ id, label: id, x: Math.round(x), y: Math.round(y) });
+
         if (!this.startNodeId) this.startNodeId = id;
         else if (!this.targetNodeId) this.targetNodeId = id;
+
         this.render(this.lastStep);
         if (this.onGraphModified) this.onGraphModified();
     }
@@ -202,25 +417,73 @@ export class GraphVisualizer {
         if (this.onGraphModified) this.onGraphModified();
     }
 
+    _handleNodeClick(event, node) {
+        event.stopPropagation();
+
+        if (this.mode === 'SET_START') {
+            this.setStartNode(node.id);
+        } else if (this.mode === 'SET_TARGET') {
+            this.setTargetNode(node.id);
+        } else if (this.mode === 'ADD_EDGE') {
+            if (!this.selectedSourceNode) {
+                this.selectedSourceNode = node.id;
+                this.render(this.lastStep);
+            } else {
+                if (this.selectedSourceNode !== node.id) {
+                    const weightStr = prompt('Enter edge weight (e.g. 1-99):', '3');
+                    if (weightStr !== null) {
+                        const w = parseInt(weightStr, 10) || 1;
+                        this.addEdge(this.selectedSourceNode, node.id, w);
+                    }
+                }
+                this.selectedSourceNode = null;
+                this._clearPreviewLine();
+                this.render(this.lastStep);
+            }
+        }
+    }
+
+    _updatePositions() {
+        const nodeMap = new Map(this.nodes.map(n => [n.id, n]));
+
+        // 1. Update node group transforms
+        this.nodesLayer.selectAll('g.graph-node')
+            .attr('transform', d => `translate(${d.x}, ${d.y})`);
+
+        // 2. Update edge lines
+        this.edgesLayer.selectAll('g.graph-edge-group').each(function(edge) {
+            const u = nodeMap.get(edge.from);
+            const v = nodeMap.get(edge.to);
+            if (!u || !v) return;
+
+            const group = d3.select(this);
+            group.selectAll('line.graph-edge-line, line.graph-edge-hitarea, line.graph-edge-pulse')
+                .attr('x1', u.x).attr('y1', u.y)
+                .attr('x2', v.x).attr('y2', v.y);
+
+            const midX = (u.x + v.x) / 2;
+            const midY = (u.y + v.y) / 2;
+            group.select('g.graph-weight-group')
+                .attr('transform', `translate(${midX}, ${midY})`);
+        });
+    }
+
     render(step = this.lastStep) {
         this.lastStep = step;
-        const ctx = this.ctx;
-        const w = this.width;
-        const h = this.height;
+        const d3 = this.d3 || window.d3;
+        if (!d3 || !this.svg) return;
 
-        ctx.fillStyle = this.theme.bg;
-        ctx.fillRect(0, 0, w, h);
-
+        // Empty state check
         if (this.nodes.length === 0) {
-            ctx.fillStyle = this.theme.subText;
-            ctx.font = '14px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Graph is empty. Click "Add Node" to place nodes or select a preset.', w / 2, h / 2);
+            this.emptyMsg.attr('display', 'block');
+            this.edgesLayer.selectAll('*').remove();
+            this.nodesLayer.selectAll('*').remove();
             return;
+        } else {
+            this.emptyMsg.attr('display', 'none');
         }
 
-        const nodeMap = {};
-        for (const n of this.nodes) nodeMap[n.id] = n;
+        const nodeMap = new Map(this.nodes.map(n => [n.id, n]));
 
         // Parse Step Context
         const activeNode = step?.activeNode;
@@ -234,11 +497,60 @@ export class GraphVisualizer {
             pathEdges.add(`${finalPath[i + 1]}->${finalPath[i]}`);
         }
 
-        // 1. Draw Edges
-        for (const edge of this.edges) {
-            const u = nodeMap[edge.from];
-            const v = nodeMap[edge.to];
-            if (!u || !v) continue;
+        // =====================================================================
+        // 1. EDGES DATA JOIN
+        // =====================================================================
+        const validEdges = this.edges.filter(e => nodeMap.has(e.from) && nodeMap.has(e.to));
+
+        const edgeGroups = this.edgesLayer.selectAll('g.graph-edge-group')
+            .data(validEdges, d => `${d.from}->${d.to}`);
+
+        edgeGroups.exit().remove();
+
+        const edgeEnter = edgeGroups.enter().append('g')
+            .attr('class', 'graph-edge-group');
+
+        // Transparent hit area for easy hover/clicking
+        edgeEnter.append('line')
+            .attr('class', 'graph-edge-hitarea')
+            .attr('stroke', 'transparent')
+            .attr('stroke-width', 16);
+
+        // Base Edge Line
+        edgeEnter.append('line')
+            .attr('class', 'graph-edge-line');
+
+        // Traveling Dash Pulse Line (for active edge traversal wave)
+        edgeEnter.append('line')
+            .attr('class', 'graph-edge-pulse')
+            .style('display', 'none');
+
+        // Edge Weight Badge Group
+        const weightGroup = edgeEnter.append('g')
+            .attr('class', 'graph-weight-group');
+        weightGroup.append('rect')
+            .attr('class', 'graph-weight-rect')
+            .attr('x', -11).attr('y', -8)
+            .attr('width', 22).attr('height', 16)
+            .attr('rx', 4)
+            .attr('fill', this.theme.nodeDefault)
+            .attr('stroke', this.theme.nodeBorder)
+            .attr('stroke-width', 1);
+        weightGroup.append('text')
+            .attr('class', 'graph-weight-text')
+            .attr('text-anchor', 'middle')
+            .attr('dominant-baseline', 'central')
+            .attr('fill', this.theme.subText)
+            .attr('font-size', '11px')
+            .attr('font-weight', '600')
+            .attr('font-family', '"JetBrains Mono", monospace');
+
+        const allEdges = edgeEnter.merge(edgeGroups);
+
+        allEdges.each((edge, idx, nodes) => {
+            const u = nodeMap.get(edge.from);
+            const v = nodeMap.get(edge.to);
+            const group = d3.select(nodes[idx]);
 
             const isPathEdge = pathEdges.has(`${edge.from}->${edge.to}`);
             const isActiveEdge = activeEdge && (
@@ -246,189 +558,208 @@ export class GraphVisualizer {
                 (activeEdge[0] === edge.to && activeEdge[1] === edge.from)
             );
 
-            ctx.beginPath();
-            ctx.moveTo(u.x, u.y);
-            ctx.lineTo(v.x, v.y);
+            // Set coordinates
+            group.selectAll('line.graph-edge-hitarea, line.graph-edge-line, line.graph-edge-pulse')
+                .attr('x1', u.x).attr('y1', u.y)
+                .attr('x2', v.x).attr('y2', v.y);
 
-            if (isPathEdge) {
-                ctx.strokeStyle = this.theme.edgePath;
-                ctx.lineWidth = 4;
-            } else if (isActiveEdge) {
-                ctx.strokeStyle = this.theme.edgeActive;
-                ctx.lineWidth = 3;
-            } else {
-                ctx.strokeStyle = this.theme.edgeDefault;
-                ctx.lineWidth = 2;
-            }
-            ctx.stroke();
-
-            // Draw Weight badge in middle of edge
+            // Position Weight Badge at midpoint
             const midX = (u.x + v.x) / 2;
             const midY = (u.y + v.y) / 2;
-            ctx.fillStyle = '#1e293b';
-            ctx.beginPath();
-            ctx.arc(midX, midY, 11, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = isPathEdge ? this.theme.edgePath : (isActiveEdge ? this.theme.edgeActive : '#475569');
-            ctx.lineWidth = 1;
-            ctx.stroke();
+            group.select('g.graph-weight-group')
+                .attr('transform', `translate(${midX}, ${midY})`);
+            group.select('text.graph-weight-text')
+                .text(edge.weight ?? 1);
 
-            ctx.fillStyle = isPathEdge ? '#34d399' : (isActiveEdge ? '#fef3c7' : '#94a3b8');
-            ctx.font = '10px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(edge.weight, midX, midY);
-        }
+            // Edge Styling
+            const baseLine = group.select('line.graph-edge-line');
+            const pulseLine = group.select('line.graph-edge-pulse');
 
-        // If in ADD_EDGE mode and source node is selected, draw guideline to mouse
-        if (this.mode === 'ADD_EDGE' && this.selectedSourceNode) {
-            const u = nodeMap[this.selectedSourceNode];
-            if (u && this.mousePos) {
-                ctx.beginPath();
-                ctx.setLineDash([4, 4]);
-                ctx.moveTo(u.x, u.y);
-                ctx.lineTo(this.mousePos.x, this.mousePos.y);
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-                ctx.setLineDash([]);
+            if (isPathEdge) {
+                baseLine
+                    .attr('stroke', this.theme.edgePath)
+                    .attr('stroke-width', 4)
+                    .attr('stroke-linecap', 'round')
+                    .attr('filter', 'url(#glow-path)');
+                pulseLine.style('display', 'none');
+            } else if (isActiveEdge) {
+                baseLine
+                    .attr('stroke', this.theme.edgeActive)
+                    .attr('stroke-width', 3)
+                    .attr('stroke-linecap', 'round')
+                    .attr('filter', 'url(#glow-active)');
+                
+                // Show traveling wave dash animation along active edge
+                pulseLine
+                    .style('display', 'block')
+                    .attr('stroke', '#FFFFFF')
+                    .attr('stroke-width', 3.5)
+                    .attr('stroke-dasharray', '8 6')
+                    .attr('stroke-linecap', 'round')
+                    .attr('class', 'graph-edge-pulse edge-traveling-wave');
+            } else {
+                baseLine
+                    .attr('stroke', this.theme.edgeDefault)
+                    .attr('stroke-width', 2.2)
+                    .attr('stroke-linecap', 'round')
+                    .attr('filter', null);
+                pulseLine.style('display', 'none');
             }
-        }
+        });
 
-        // 2. Draw Nodes
-        for (const node of this.nodes) {
+        // =====================================================================
+        // 2. NODES DATA JOIN
+        // =====================================================================
+        const nodeGroups = this.nodesLayer.selectAll('g.graph-node')
+            .data(this.nodes, d => d.id);
+
+        nodeGroups.exit().remove();
+
+        const nodeEnter = nodeGroups.enter().append('g')
+            .attr('class', 'graph-node');
+
+        // Drag Behavior
+        const self = this;
+        const dragBehavior = d3.drag()
+            .filter((event) => self.mode === 'MOVE' && !event.button)
+            .on('start', function(event, d) {
+                d3.select(this).raise();
+            })
+            .on('drag', function(event, d) {
+                d.x = Math.round(event.x);
+                d.y = Math.round(event.y);
+                self._updatePositions();
+            })
+            .on('end', function(event, d) {
+                if (self.onGraphModified) self.onGraphModified();
+            });
+
+        nodeEnter.call(dragBehavior);
+        nodeEnter.on('click', (event, d) => this._handleNodeClick(event, d));
+
+        // Start / Target Outer Indicator Ring
+        nodeEnter.append('circle')
+            .attr('class', 'graph-node-ring')
+            .attr('r', this.nodeRadius + 4)
+            .attr('fill', 'none')
+            .attr('stroke-width', 2.5);
+
+        // Main Node Circle
+        nodeEnter.append('circle')
+            .attr('class', 'graph-node-circle')
+            .attr('r', this.nodeRadius)
+            .attr('filter', 'url(#node-shadow)');
+
+        // Node Label
+        nodeEnter.append('text')
+            .attr('class', 'graph-node-label')
+            .attr('text-anchor', 'middle')
+            .attr('dominant-baseline', 'central')
+            .attr('font-size', '13px')
+            .attr('font-weight', '700')
+            .attr('font-family', '"JetBrains Mono", monospace')
+            .attr('pointer-events', 'none');
+
+        // Distance / Heuristic Score Pill (for Dijkstra / A*)
+        const distGroup = nodeEnter.append('g')
+            .attr('class', 'graph-dist-pill')
+            .attr('transform', `translate(0, ${-this.nodeRadius - 13})`)
+            .style('display', 'none');
+        distGroup.append('rect')
+            .attr('class', 'graph-dist-rect')
+            .attr('x', -18).attr('y', -8)
+            .attr('width', 36).attr('height', 16)
+            .attr('rx', 4)
+            .attr('fill', this.theme.nodeDefault)
+            .attr('stroke', this.theme.nodeBorder)
+            .attr('stroke-width', 1);
+        distGroup.append('text')
+            .attr('class', 'graph-dist-text')
+            .attr('text-anchor', 'middle')
+            .attr('dominant-baseline', 'central')
+            .attr('fill', '#38BDF8')
+            .attr('font-size', '10px')
+            .attr('font-weight', '600')
+            .attr('font-family', '"JetBrains Mono", monospace');
+
+        const allNodes = nodeEnter.merge(nodeGroups);
+
+        allNodes.each((node, idx, elements) => {
+            const group = d3.select(elements[idx]);
             const isStart = node.id === this.startNodeId;
             const isTarget = node.id === this.targetNodeId;
             const isActive = node.id === activeNode;
             const isVisited = visitedSet.has(node.id);
             const isPath = finalPathSet.has(node.id);
+            const isSelectedSource = node.id === this.selectedSourceNode;
 
-            // Ring for Start / Target
-            if (isStart || isTarget) {
-                ctx.beginPath();
-                ctx.arc(node.x, node.y, this.nodeRadius + 4, 0, Math.PI * 2);
-                ctx.strokeStyle = isStart ? this.theme.startRing : this.theme.targetRing;
-                ctx.lineWidth = 2;
-                ctx.stroke();
+            group.attr('transform', `translate(${node.x}, ${node.y})`);
+
+            // 1. Ring indicator
+            const ring = group.select('circle.graph-node-ring');
+            if (isStart) {
+                ring.style('display', 'block')
+                    .attr('stroke', this.theme.startRing)
+                    .attr('stroke-dasharray', '5 3');
+            } else if (isTarget) {
+                ring.style('display', 'block')
+                    .attr('stroke', this.theme.targetRing)
+                    .attr('stroke-dasharray', '5 3');
+            } else {
+                ring.style('display', 'none');
             }
 
-            // Outer Node Circle
+            // 2. Node Circle Styling
+            const circle = group.select('circle.graph-node-circle');
             let fill = this.theme.nodeDefault;
             let stroke = this.theme.nodeBorder;
+            let strokeWidth = 2;
+            let filter = 'url(#node-shadow)';
 
             if (isPath) {
                 fill = this.theme.nodePath;
                 stroke = this.theme.nodePathBorder;
+                strokeWidth = 3;
+                filter = 'url(#glow-path)';
             } else if (isActive) {
                 fill = this.theme.nodeActive;
                 stroke = this.theme.nodeActiveBorder;
+                strokeWidth = 3;
+                filter = 'url(#glow-active)';
             } else if (isVisited) {
                 fill = this.theme.nodeVisited;
                 stroke = this.theme.nodeVisitedBorder;
-            } else if (this.selectedSourceNode === node.id) {
-                fill = '#0369a1';
-                stroke = '#38bdf8';
+                strokeWidth = 2.2;
+            } else if (isSelectedSource) {
+                fill = this.theme.sourceSelect;
+                stroke = this.theme.sourceSelectBorder;
+                strokeWidth = 3;
             }
 
-            ctx.beginPath();
-            ctx.arc(node.x, node.y, this.nodeRadius, 0, Math.PI * 2);
-            ctx.fillStyle = fill;
-            ctx.fill();
-            ctx.strokeStyle = stroke;
-            ctx.lineWidth = (isActive || isPath || this.selectedSourceNode === node.id) ? 2.5 : 1.5;
-            ctx.stroke();
+            circle
+                .attr('fill', fill)
+                .attr('stroke', stroke)
+                .attr('stroke-width', strokeWidth)
+                .attr('filter', filter);
 
-            // Label
-            ctx.fillStyle = this.theme.text;
-            ctx.font = 'bold 13px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(node.label, node.x, node.y);
+            // 3. Label Text
+            group.select('text.graph-node-label')
+                .attr('fill', this.theme.text)
+                .text(node.label);
 
-            // Distance or heuristic score badge above node if step has distance table
+            // 4. Distance / Score Pill
+            const distGroup = group.select('g.graph-dist-pill');
             if (step && step.distances && step.distances[node.id] !== undefined) {
-                const distVal = step.distances[node.id] === Infinity ? '∞' : step.distances[node.id];
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(node.x - 16, node.y - this.nodeRadius - 16, 32, 14);
-                ctx.strokeStyle = '#334155';
-                ctx.strokeRect(node.x - 16, node.y - this.nodeRadius - 16, 32, 14);
-                ctx.fillStyle = '#38bdf8';
-                ctx.font = '10px "JetBrains Mono", monospace';
-                ctx.fillText(`d:${distVal}`, node.x, node.y - this.nodeRadius - 9);
+                const dVal = step.distances[node.id] === Infinity ? '∞' : step.distances[node.id];
+                distGroup.style('display', 'block');
+                distGroup.select('text.graph-dist-text').text(`d:${dVal}`);
+            } else if (step && step.fScore && step.fScore[node.id] !== undefined) {
+                const fVal = step.fScore[node.id] === Infinity ? '∞' : step.fScore[node.id];
+                distGroup.style('display', 'block');
+                distGroup.select('text.graph-dist-text').text(`f:${fVal}`);
+            } else {
+                distGroup.style('display', 'none');
             }
-        }
-    }
-
-    _setupInteractions() {
-        const c = this.canvas;
-
-        const getPos = (e) => {
-            const rect = c.getBoundingClientRect();
-            return {
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top
-            };
-        };
-
-        const findNodeAt = (pos) => {
-            return this.nodes.find(n => Math.hypot(n.x - pos.x, n.y - pos.y) <= this.nodeRadius + 4);
-        };
-
-        c.addEventListener('mousedown', (e) => {
-            const pos = getPos(e);
-            const clickedNode = findNodeAt(pos);
-
-            if (this.mode === 'MOVE') {
-                if (clickedNode) {
-                    this.draggedNode = clickedNode;
-                    this.dragOffset = { x: pos.x - clickedNode.x, y: pos.y - clickedNode.y };
-                }
-            } else if (this.mode === 'ADD_NODE') {
-                if (!clickedNode) {
-                    this.addNode(pos.x, pos.y);
-                }
-            } else if (this.mode === 'ADD_EDGE') {
-                if (clickedNode) {
-                    if (!this.selectedSourceNode) {
-                        this.selectedSourceNode = clickedNode.id;
-                        this.render(this.lastStep);
-                    } else {
-                        if (this.selectedSourceNode !== clickedNode.id) {
-                            const weightStr = prompt('Enter edge weight (e.g. 1-99):', '3');
-                            if (weightStr !== null) {
-                                const w = parseInt(weightStr, 10) || 1;
-                                this.addEdge(this.selectedSourceNode, clickedNode.id, w);
-                            }
-                        }
-                        this.selectedSourceNode = null;
-                        this.render(this.lastStep);
-                    }
-                } else {
-                    this.selectedSourceNode = null;
-                    this.render(this.lastStep);
-                }
-            } else if (this.mode === 'SET_START') {
-                if (clickedNode) this.setStartNode(clickedNode.id);
-            } else if (this.mode === 'SET_TARGET') {
-                if (clickedNode) this.setTargetNode(clickedNode.id);
-            }
-        });
-
-        window.addEventListener('mousemove', (e) => {
-            const pos = getPos(e);
-            this.mousePos = pos;
-            if (this.draggedNode && this.mode === 'MOVE') {
-                this.draggedNode.x = Math.max(this.nodeRadius + 4, Math.min(this.width - this.nodeRadius - 4, pos.x - this.dragOffset.x));
-                this.draggedNode.y = Math.max(this.nodeRadius + 4, Math.min(this.height - this.nodeRadius - 4, pos.y - this.dragOffset.y));
-                this.render(this.lastStep);
-                if (this.onGraphModified) this.onGraphModified();
-            } else if (this.mode === 'ADD_EDGE' && this.selectedSourceNode) {
-                this.render(this.lastStep);
-            }
-        });
-
-        window.addEventListener('mouseup', () => {
-            this.draggedNode = null;
         });
     }
 }

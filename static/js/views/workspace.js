@@ -62,9 +62,9 @@ export class WorkspaceView {
         const searchCanvas = document.getElementById('workspace-search-canvas');
         if (searchCanvas) this.searchVisualizer = new SearchVisualizer(searchCanvas);
 
-        const graphCanvas = document.getElementById('workspace-graph-canvas');
-        if (graphCanvas) {
-            this.graphVisualizer = new GraphVisualizer(graphCanvas);
+        const graphContainer = document.getElementById('workspace-graph-svg') || document.getElementById('workspace-graph-canvas');
+        if (graphContainer) {
+            this.graphVisualizer = new GraphVisualizer(graphContainer);
             this.graphVisualizer.onGraphModified = () => {
                 if (this.activeVisualizerType === 'graph') {
                     this.prepareAndLoadSteps();
@@ -159,16 +159,16 @@ export class WorkspaceView {
     switchVisualizerType(category) {
         const sortCanvas = document.getElementById('workspace-sort-canvas');
         const searchCanvas = document.getElementById('workspace-search-canvas');
-        const graphCanvas = document.getElementById('workspace-graph-canvas');
+        const graphElement = document.getElementById('workspace-graph-svg') || document.getElementById('workspace-graph-canvas');
 
         const arrayControls = document.getElementById('controls-array-group');
         const graphControls = document.getElementById('controls-graph-group');
         const userInputSection = document.getElementById('workspace-user-input-section');
         const searchTargetBox = document.getElementById('inline-search-target-box');
 
-        sortCanvas.classList.toggle('hidden', category !== 'sorting');
-        searchCanvas.classList.toggle('hidden', category !== 'searching');
-        graphCanvas.classList.toggle('hidden', category !== 'graph');
+        if (sortCanvas) sortCanvas.classList.toggle('hidden', category !== 'sorting');
+        if (searchCanvas) searchCanvas.classList.toggle('hidden', category !== 'searching');
+        if (graphElement) graphElement.classList.toggle('hidden', category !== 'graph');
 
         arrayControls.classList.toggle('hidden', category === 'graph');
         graphControls.classList.toggle('hidden', category !== 'graph');
