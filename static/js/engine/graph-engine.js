@@ -134,6 +134,18 @@ export class GraphVisualizer {
             .attr('stdDeviation', '3')
             .attr('flood-color', 'rgba(0, 0, 0, 0.45)');
 
+        // Subtle blueprint grid pattern
+        const gridPattern = defs.append('pattern')
+            .attr('id', 'graph-grid-pattern')
+            .attr('width', 36)
+            .attr('height', 36)
+            .attr('patternUnits', 'userSpaceOnUse');
+        gridPattern.append('path')
+            .attr('d', 'M 36 0 L 0 0 0 36')
+            .attr('fill', 'none')
+            .attr('stroke', 'rgba(55, 110, 111, 0.16)')
+            .attr('stroke-width', 1);
+
         // Background Click Surface
         this.bgRect = this.svg.append('rect')
             .attr('class', 'graph-background-surface')
@@ -144,6 +156,16 @@ export class GraphVisualizer {
 
         // Root Zoom Group
         this.zoomRoot = this.svg.append('g').attr('class', 'graph-zoom-root');
+
+        // Vector blueprint grid rect inside zoomRoot so it scales and pans with D3 physics
+        this.zoomRoot.append('rect')
+            .attr('class', 'graph-grid-canvas')
+            .attr('x', -3000)
+            .attr('y', -3000)
+            .attr('width', 8000)
+            .attr('height', 8000)
+            .attr('fill', 'url(#graph-grid-pattern)')
+            .attr('pointer-events', 'none');
 
         // Layers inside zoom root
         this.edgesLayer = this.zoomRoot.append('g').attr('class', 'graph-edges-layer');
@@ -220,6 +242,24 @@ export class GraphVisualizer {
         this.svg.transition().duration(400).call(
             this.zoomBehavior.transform,
             d3.zoomIdentity
+        );
+    }
+
+    zoomIn() {
+        const d3 = this.d3 || window.d3;
+        if (!d3 || !this.svg || !this.zoomBehavior) return;
+        this.svg.transition().duration(300).call(
+            this.zoomBehavior.scaleBy,
+            1.3
+        );
+    }
+
+    zoomOut() {
+        const d3 = this.d3 || window.d3;
+        if (!d3 || !this.svg || !this.zoomBehavior) return;
+        this.svg.transition().duration(300).call(
+            this.zoomBehavior.scaleBy,
+            0.75
         );
     }
 

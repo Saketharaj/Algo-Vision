@@ -50,6 +50,48 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Quick Domain Category Pills */
+.workspace-category-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(28, 51, 52, 0.7);
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+}
+
+.category-pill-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.category-pill-btn:hover {
+    color: #ffffff;
+    background: rgba(55, 110, 111, 0.3);
+}
+
+.category-pill-btn.active {
+    background: #376E6F;
+    color: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.category-pill-btn[data-cat="graph"].active {
+    background: #DA7B93;
+    color: #122023;
+    box-shadow: 0 0 10px rgba(218, 123, 147, 0.4);
 }
 
 .workspace-algo-select {
@@ -193,6 +235,89 @@
     background: rgba(28, 51, 52, 0.98);
     border-color: var(--border-strong);
     box-shadow: var(--shadow-card);
+}
+
+/* Stage Engine Badge */
+.stage-engine-badge {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    z-index: 10;
+    background: rgba(28, 51, 52, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: var(--shadow-subtle);
+    user-select: none;
+}
+
+.engine-badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.engine-badge-dot.dot-canvas {
+    background: #38BDF8;
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.8);
+}
+
+.engine-badge-dot.dot-d3 {
+    background: #DA7B93;
+    box-shadow: 0 0 8px rgba(218, 123, 147, 0.9);
+}
+
+/* D3.js Zoom Controls Floating Panel */
+.graph-zoom-controls-float {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(28, 51, 52, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 4px 6px;
+    box-shadow: var(--shadow-subtle);
+}
+
+.zoom-btn {
+    background: rgba(55, 110, 111, 0.35);
+    border: 1px solid var(--border-subtle);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.zoom-btn:hover {
+    background: #376E6F;
+    border-color: #DA7B93;
+    transform: translateY(-1px);
+}
+
+.zoom-btn-reset {
+    width: auto;
+    padding: 0 8px;
+    font-size: 0.75rem;
 }
 
 .canvas-corner-legend .legend-title {

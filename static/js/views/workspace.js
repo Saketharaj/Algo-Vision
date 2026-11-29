@@ -175,6 +175,36 @@ export class WorkspaceView {
         userInputSection.classList.toggle('hidden', category === 'graph');
         searchTargetBox.classList.toggle('hidden', category !== 'searching');
 
+        // Update category pill active states
+        document.querySelectorAll('.category-pill-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-cat') === category);
+        });
+
+        // Update live engine indicator badge & zoom controls
+        const engineText = document.getElementById('stage-engine-text');
+        const engineDot = document.getElementById('engine-badge-dot');
+        const zoomControls = document.getElementById('graph-zoom-controls');
+
+        if (category === 'graph') {
+            if (engineText) engineText.textContent = '🔮 Engine: D3.js v7 & SVG (Drag Nodes • Wheel Zoom Active)';
+            if (engineDot) {
+                engineDot.className = 'engine-badge-dot dot-d3';
+            }
+            if (zoomControls) zoomControls.classList.remove('hidden');
+        } else if (category === 'sorting') {
+            if (engineText) engineText.textContent = '⚡ Engine: HTML5 Canvas (60 FPS Pixel Buffer)';
+            if (engineDot) {
+                engineDot.className = 'engine-badge-dot dot-canvas';
+            }
+            if (zoomControls) zoomControls.classList.add('hidden');
+        } else if (category === 'searching') {
+            if (engineText) engineText.textContent = '🔍 Engine: HTML5 Canvas (Partition Probe Engine)';
+            if (engineDot) {
+                engineDot.className = 'engine-badge-dot dot-canvas';
+            }
+            if (zoomControls) zoomControls.classList.add('hidden');
+        }
+
         // Resize the active visualizer
         setTimeout(() => {
             if (category === 'sorting') this.sortVisualizer?.resize();
@@ -839,6 +869,21 @@ export class WorkspaceView {
                 this.playback.setSteps([]);
             }
         });
+
+        // Category Switcher Pills
+        document.querySelectorAll('.category-pill-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cat = btn.getAttribute('data-cat');
+                if (cat === 'sorting') this.selectAlgorithm('quick-sort');
+                else if (cat === 'searching') this.selectAlgorithm('binary-search');
+                else if (cat === 'graph') this.selectAlgorithm('dijkstra');
+            });
+        });
+
+        // D3 Zoom Float Controls
+        document.getElementById('btn-zoom-in')?.addEventListener('click', () => this.graphVisualizer?.zoomIn());
+        document.getElementById('btn-zoom-out')?.addEventListener('click', () => this.graphVisualizer?.zoomOut());
+        document.getElementById('btn-zoom-reset')?.addEventListener('click', () => this.graphVisualizer?.resetZoom());
 
         // 10-Question Quiz Modal Controls
         document.getElementById('btn-workspace-open-quiz')?.addEventListener('click', () => {

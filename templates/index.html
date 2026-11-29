@@ -10,13 +10,13 @@
     <!-- Garnet is used as the primary typeface; install Garnet locally if it is not available on the system. -->
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="/static/css/main.css">
-    <link rel="stylesheet" href="/static/css/landing.css">
-    <link rel="stylesheet" href="/static/css/workspace.css">
-    <link rel="stylesheet" href="/static/css/compare.css">
-    <link rel="stylesheet" href="/static/css/library.css">
-    <link rel="stylesheet" href="/static/css/learn.css">
-    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/main.css?v=3.1">
+    <link rel="stylesheet" href="/static/css/landing.css?v=3.1">
+    <link rel="stylesheet" href="/static/css/workspace.css?v=3.1">
+    <link rel="stylesheet" href="/static/css/compare.css?v=3.1">
+    <link rel="stylesheet" href="/static/css/library.css?v=3.1">
+    <link rel="stylesheet" href="/static/css/learn.css?v=3.1">
+    <link rel="stylesheet" href="/static/css/dashboard.css?v=3.1">
 
     <!-- Refined Design System: Slate Blue Dominant, Deep Teal Structures, Burgundy Highlights & Rose Accents -->
     <style>
@@ -573,6 +573,11 @@
                 </div>
 
                 <div class="workspace-header-actions">
+                    <div class="workspace-category-pills" id="workspace-category-pills">
+                        <button type="button" class="category-pill-btn active" data-cat="sorting">⇅ Sorting [Canvas]</button>
+                        <button type="button" class="category-pill-btn" data-cat="searching">🔍 Searching [Canvas]</button>
+                        <button type="button" class="category-pill-btn" data-cat="graph">🕸 Graph [D3.js + SVG]</button>
+                    </div>
                     <select class="form-select workspace-algo-select" id="workspace-algo-select"
                         aria-label="Select Algorithm"></select>
                 </div>
@@ -631,6 +636,19 @@
                     <canvas id="workspace-sort-canvas"></canvas>
                     <canvas id="workspace-search-canvas" class="hidden"></canvas>
                     <svg id="workspace-graph-svg" class="workspace-graph-svg hidden"></svg>
+
+                    <!-- Live Engine Platform Indicator Badge -->
+                    <div class="stage-engine-badge" id="stage-engine-badge">
+                        <span class="engine-badge-dot dot-canvas" id="engine-badge-dot"></span>
+                        <span id="stage-engine-text">⚡ Engine: HTML5 Canvas (60 FPS Pixel Buffer)</span>
+                    </div>
+
+                    <!-- Interactive D3 Zoom Controls Float for Graph Mode -->
+                    <div class="graph-zoom-controls-float hidden" id="graph-zoom-controls">
+                        <button type="button" class="zoom-btn" id="btn-zoom-in" title="D3 Zoom In">+</button>
+                        <button type="button" class="zoom-btn" id="btn-zoom-out" title="D3 Zoom Out">−</button>
+                        <button type="button" class="zoom-btn zoom-btn-reset" id="btn-zoom-reset" title="D3 Reset Pan & Zoom">↺ Reset</button>
+                    </div>
                 </div>
 
                 <!-- Step Description Callout Banner -->
@@ -1456,12 +1474,12 @@
     </footer>
 
     <!-- Vendor Scripts -->
-    <script src="/static/vendor/d3.min.js"></script>
-    <script src="/static/vendor/chart.umd.js"></script>
-    <script src="/static/vendor/lucide.min.js"></script>
+    <script src="/static/vendor/d3.min.js?v=3.1"></script>
+    <script src="/static/vendor/chart.umd.js?v=3.1"></script>
+    <script src="/static/vendor/lucide.min.js?v=3.1"></script>
 
     <!-- Master Application Bundle -->
-    <script type="module" src="/static/js/app.js"></script>
+    <script type="module" src="/static/js/app.js?v=3.1"></script>
 </body>
 
 </html>
