@@ -1,16 +1,20 @@
 /**
  * AlgoVision - Sorting Visualizer Renderer
- * High-performance array visualizer using HTML5 Canvas with HiDPI support.
+ * Dual Engine: High-performance HTML5 Canvas AND D3.js Scalable Vector Graphics (SVG).
  * Displays dynamic animated bars, comparison pointers, value labels, and sorted states.
  */
 
 export class SortVisualizer {
-    constructor(canvasElement) {
+    constructor(canvasElement, svgElement = null) {
         this.canvas = canvasElement;
-        this.ctx = canvasElement.getContext('2d');
+        this.ctx = canvasElement ? canvasElement.getContext('2d') : null;
+        this.svgElement = svgElement || canvasElement?.parentElement?.querySelector('svg.workspace-sort-svg');
+        this.d3 = (typeof window !== 'undefined' && window.d3) ? window.d3 : null;
+        this.engine = 'svg'; // 'svg' (D3.js Vector) or 'canvas' (60 FPS Pixel Buffer)
+
         this.lastStep = null;
         this.width = 800;
-        this.height = 400;
+        this.height = 420;
 
         this.theme = {
             bg: '#16222A',
@@ -26,39 +30,257 @@ export class SortVisualizer {
             valueText: '#FFFFFF'
         };
 
+        this._setupSVGDefs();
         this.resize();
         window.addEventListener('resize', () => this.resize());
 
-        if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
+        if (typeof ResizeObserver !== 'undefined' && this.canvas?.parentElement) {
             this.resizeObserver = new ResizeObserver(() => this.resize());
             this.resizeObserver.observe(this.canvas.parentElement);
         }
     }
 
+    setEngine(engine) {
+        this.engine = engine;
+        if (this.canvas) this.canvas.classList.toggle('hidden', engine !== 'canvas');
+        if (this.svgElement) this.svgElement.classList.toggle('hidden', engine !== 'svg');
+        this.resize();
+    }
+
+    _setupSVGDefs() {
+        const d3 = this.d3 || window.d3;
+        if (!d3 || !this.svgElement) return;
+
+        const svg = d3.select(this.svgElement);
+        if (svg.select('defs').empty()) {
+            const defs = svg.append('defs');
+
+            // Active Amber Glow Filter
+            const amberFilter = defs.append('filter').attr('id', 'sort-glow-amber')
+                .attr('x', '-25%').attr('y', '-25%').attr('width', '150%').attr('height', '150%');
+            amberFilter.append('feGaussianBlur').attr('stdDeviation', '4').attr('result', 'blur');
+            const m1 = amberFilter.append('feMerge');
+            m1.append('feMergeNode').attr('in', 'blur');
+            m1.append('feMergeNode').attr('in', 'SourceGraphic');
+
+            // Completed Emerald Glow Filter
+            const emeraldFilter = defs.append('filter').attr('id', 'sort-glow-emerald')
+                .attr('x', '-25%').attr('y', '-25%').attr('width', '150%').attr('height', '150%');
+            emeraldFilter.append('feGaussianBlur').attr('stdDeviation', '4').attr('result', 'blur');
+            const m2 = emeraldFilter.append('feMerge');
+            m2.append('feMergeNode').attr('in', 'blur');
+            m2.append('feMergeNode').attr('in', 'SourceGraphic');
+
+            // Blueprint grid pattern
+            const gridPattern = defs.append('pattern')
+                .attr('id', 'sort-grid-pattern')
+                .attr('width', 36).attr('height', 36)
+                .attr('patternUnits', 'userSpaceOnUse');
+            gridPattern.append('path')
+                .attr('d', 'M 36 0 L 0 0 0 36')
+                .attr('fill', 'none')
+                .attr('stroke', 'rgba(55, 110, 111, 0.12)')
+                .attr('stroke-width', 1);
+        }
+    }
+
     resize() {
-        if (!this.canvas) return;
-        const rect = this.canvas.getBoundingClientRect();
+        const parent = this.canvas?.parentElement || this.svgElement?.parentElement;
+        const rect = parent ? parent.getBoundingClientRect() : null;
         const dpr = window.devicePixelRatio || 1;
-        const w = rect.width > 0 ? rect.width : (this.canvas.parentElement?.clientWidth || 800);
-        const h = rect.height > 0 ? rect.height : 420;
+        const w = (rect && rect.width > 0) ? rect.width : 800;
+        const h = (rect && rect.height > 0) ? rect.height : 420;
 
         this.width = Math.max(300, w);
         this.height = Math.max(200, h);
-        this.canvas.width = this.width * dpr;
-        this.canvas.height = this.height * dpr;
-        this.ctx.resetTransform?.();
-        this.ctx.scale(dpr, dpr);
+
+        if (this.canvas) {
+            this.canvas.width = this.width * dpr;
+            this.canvas.height = this.height * dpr;
+            this.ctx?.resetTransform?.();
+            this.ctx?.scale(dpr, dpr);
+        }
+
+        if (this.svgElement) {
+            this.svgElement.setAttribute('width', '100%');
+            this.svgElement.setAttribute('height', '100%');
+        }
 
         if (this.lastStep) this.render(this.lastStep);
     }
 
     render(step) {
         this.lastStep = step;
+        if (this.engine === 'svg') {
+            this.renderSVG(step);
+        } else {
+            this.renderCanvas(step);
+        }
+    }
+
+    renderSVG(step) {
+        const d3 = this.d3 || window.d3;
+        if (!d3 || !this.svgElement) return;
+
+        const w = this.width;
+        const h = this.height;
+        const svg = d3.select(this.svgElement);
+
+        if (!step || !step.array || step.array.length === 0) {
+            svg.selectAll('*').remove();
+            this._setupSVGDefs();
+            svg.append('text')
+                .attr('x', w / 2).attr('y', h / 2)
+                .attr('text-anchor', 'middle')
+                .attr('fill', this.theme.text)
+                .attr('font-size', '14px')
+                .attr('font-family', 'Inter, sans-serif')
+                .text('Preparing algorithm visualization...');
+            return;
+        }
+
+        this._setupSVGDefs();
+
+        let root = svg.select('g.sort-root-layer');
+        if (root.empty()) {
+            root = svg.append('g').attr('class', 'sort-root-layer');
+            root.append('rect')
+                .attr('class', 'sort-bg')
+                .attr('width', '100%').attr('height', '100%')
+                .attr('fill', this.theme.bg);
+            root.append('rect')
+                .attr('class', 'sort-grid-bg')
+                .attr('width', '100%').attr('height', '100%')
+                .attr('fill', 'url(#sort-grid-pattern)')
+                .attr('pointer-events', 'none');
+        }
+
+        const arr = step.array;
+        const n = arr.length;
+        const maxVal = Math.max(...arr, 1);
+        const minVal = Math.min(...arr, 0);
+
+        const padX = 35;
+        const padBottom = 45;
+        const padTop = 50;
+
+        const xBand = d3.scaleBand()
+            .domain(d3.range(n))
+            .range([padX, w - padX])
+            .padding(n > 30 ? 0.08 : (n > 15 ? 0.14 : 0.22));
+
+        const yLinear = d3.scaleLinear()
+            .domain([minVal, maxVal])
+            .range([h - padBottom, padTop]);
+
+        const sortedSet = new Set(step.sortedIndices || []);
+        const activeIndices = new Set(step.indices || []);
+        const isSwap = step.type === 'swap' || step.type === 'shift' || step.type === 'overwrite' || step.type === 'heapify-swap' || step.type === 'swap-pivot';
+
+        const data = arr.map((val, idx) => ({ val, idx }));
+
+        let barsGroup = root.select('g.sort-bars-group');
+        if (barsGroup.empty()) {
+            barsGroup = root.append('g').attr('class', 'sort-bars-group');
+        }
+
+        const barItems = barsGroup.selectAll('g.sort-bar-item')
+            .data(data, d => d.idx);
+
+        barItems.exit().remove();
+
+        const enterItems = barItems.enter().append('g')
+            .attr('class', 'sort-bar-item');
+
+        enterItems.append('rect')
+            .attr('class', 'sort-bar-rect')
+            .attr('rx', 4).attr('ry', 4);
+
+        enterItems.append('text')
+            .attr('class', 'sort-bar-val')
+            .attr('text-anchor', 'middle')
+            .attr('font-family', '"JetBrains Mono", monospace')
+            .attr('font-weight', '700');
+
+        enterItems.append('text')
+            .attr('class', 'sort-bar-idx')
+            .attr('text-anchor', 'middle')
+            .attr('font-family', '"JetBrains Mono", monospace')
+            .attr('font-size', '11px')
+            .attr('fill', '#9EABB4');
+
+        const allItems = enterItems.merge(barItems);
+
+        allItems.each(function(d) {
+            const group = d3.select(this);
+            const x = xBand(d.idx);
+            const y = yLinear(d.val);
+            const barW = xBand.bandwidth();
+            const barH = Math.max(12, (h - padBottom) - y);
+
+            let fill = '#1C3334';
+            let stroke = '#376E6F';
+            let filter = null;
+
+            if (sortedSet.has(d.idx)) {
+                fill = '#0F5132';
+                stroke = '#2ED573';
+                filter = 'url(#sort-glow-emerald)';
+            } else if (activeIndices.has(d.idx)) {
+                if (isSwap) {
+                    fill = '#FF4757';
+                    stroke = '#FF4757';
+                    filter = 'url(#sort-glow-amber)';
+                } else {
+                    fill = '#F59E0B';
+                    stroke = '#F59E0B';
+                    filter = 'url(#sort-glow-amber)';
+                }
+            } else if (step.pivotIndex === d.idx) {
+                fill = '#DA7B93';
+                stroke = '#DA7B93';
+            }
+
+            group.select('rect.sort-bar-rect')
+                .attr('x', x)
+                .attr('y', y)
+                .attr('width', barW)
+                .attr('height', barH)
+                .attr('fill', fill)
+                .attr('stroke', stroke)
+                .attr('stroke-width', activeIndices.has(d.idx) || sortedSet.has(d.idx) ? 2.5 : 1.5)
+                .attr('filter', filter);
+
+            const valText = group.select('text.sort-bar-val');
+            if (n <= 25) {
+                valText.style('display', 'block')
+                    .attr('x', x + barW / 2)
+                    .attr('y', y - 6)
+                    .attr('font-size', barW > 35 ? '13px' : '11px')
+                    .attr('fill', activeIndices.has(d.idx) ? '#F59E0B' : '#FFFFFF')
+                    .text(d.val);
+            } else {
+                valText.style('display', 'none');
+            }
+
+            const idxText = group.select('text.sort-bar-idx');
+            if (n <= 30) {
+                idxText.style('display', 'block')
+                    .attr('x', x + barW / 2)
+                    .attr('y', h - 18)
+                    .text(d.idx);
+            } else {
+                idxText.style('display', 'none');
+            }
+        });
+    }
+
+    renderCanvas(step) {
+        if (!this.ctx) return;
         const ctx = this.ctx;
         const w = this.width;
         const h = this.height;
 
-        // Clear canvas
         ctx.fillStyle = this.theme.bg;
         ctx.fillRect(0, 0, w, h);
 
@@ -88,7 +310,7 @@ export class SortVisualizer {
         const sortedSet = new Set(step.sortedIndices || []);
         const activeIndices = new Set(step.indices || []);
 
-        // Draw grid guideline lines in background
+        // Background guidelines
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
         ctx.lineWidth = 1;
         for (let g = 1; g <= 4; g++) {
@@ -107,236 +329,45 @@ export class SortVisualizer {
 
             let fillColor = this.theme.barDefault;
             let strokeColor = this.theme.barBorder;
-            let hasShadow = false;
 
             if (sortedSet.has(i)) {
-                // Completed / Sorted Step: Clean Emerald
                 fillColor = '#0F5132';
                 strokeColor = this.theme.sorted;
-                hasShadow = true;
             } else if (activeIndices.has(i)) {
-                hasShadow = true;
                 if (step.type === 'swap' || step.type === 'shift' || step.type === 'overwrite' || step.type === 'heapify-swap' || step.type === 'swap-pivot') {
-                    // Active Swapping / Writing Step: Clean Coral Red
-                    fillColor = '#821E29';
-                    strokeColor = this.theme.swap;
-                } else if (step.type === 'compare') {
-                    // Active Comparing Step: Clean Amber
-                    fillColor = '#7C4A03';
-                    strokeColor = this.theme.compare;
-                } else if (step.type === 'pivot') {
-                    // Active Pivot / Marker Step: Rose Pink
-                    fillColor = '#612236';
-                    strokeColor = this.theme.pivot;
-                } else if (step.type === 'mark-min') {
-                    fillColor = '#4A154B';
-                    strokeColor = this.theme.minIdx;
-                }
-            }
-
-            // Subtle, crisp shadow for active or completed elements (no heavy blurry glow)
-            if (hasShadow) {
-                ctx.save();
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-                ctx.shadowBlur = 4;
-                ctx.shadowOffsetY = 2;
-            }
-
-            // Draw Bar
-            ctx.fillStyle = fillColor;
-            const radius = Math.min(4, barWidth / 2);
-            this._drawRoundedRect(ctx, x, y, barWidth, barHeight, radius);
-            ctx.fill();
-
-            if (hasShadow) {
-                ctx.restore();
-            }
-
-            // Bar Border
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = activeIndices.has(i) ? 2 : 1;
-            ctx.stroke();
-
-            // Value Label (Numbers)
-            if (barWidth >= 14) {
-                ctx.fillStyle = this.theme.valueText;
-                const fontSize = Math.min(13, Math.max(9, Math.floor(barWidth * 0.55)));
-                ctx.font = `bold ${fontSize}px "JetBrains Mono", monospace`;
-                ctx.textAlign = 'center';
-
-                if (barHeight > 24) {
-                    ctx.fillText(val, x + barWidth / 2, y + 16);
+                    fillColor = this.theme.swap;
+                    strokeColor = '#FFA8A8';
                 } else {
-                    ctx.fillText(val, x + barWidth / 2, y - 6);
+                    fillColor = this.theme.compare;
+                    strokeColor = '#FFEAA7';
                 }
-
-                // Index below bar
-                if (barWidth >= 18) {
-                    ctx.fillStyle = this.theme.text;
-                    ctx.font = '10px "JetBrains Mono", monospace';
-                    ctx.fillText(i, x + barWidth / 2, h - padBottom + 16);
-                }
+            } else if (step.pivotIndex === i) {
+                fillColor = this.theme.pivot;
+                strokeColor = '#FFFFFF';
             }
 
-            // Draw visual pointer arrow above active compared elements
-            if (activeIndices.has(i)) {
-                ctx.fillStyle = strokeColor;
-                const arrowY = y - 10;
-                ctx.beginPath();
-                ctx.moveTo(x + barWidth / 2, arrowY);
-                ctx.lineTo(x + barWidth / 2 - 5, arrowY - 8);
-                ctx.lineTo(x + barWidth / 2 + 5, arrowY - 8);
-                ctx.closePath();
-                ctx.fill();
-            }
-        }
-
-        // Draw Comparison Arc connecting two compared elements
-        if (step.indices && step.indices.length === 2 && (step.type === 'compare' || step.type === 'swap')) {
-            const [i1, i2] = step.indices;
-            if (i1 >= 0 && i1 < n && i2 >= 0 && i2 < n) {
-                const x1 = padX + i1 * (barWidth + barGap) + barWidth / 2;
-                const x2 = padX + i2 * (barWidth + barGap) + barWidth / 2;
-                const topY = Math.min(
-                    h - padBottom - ((arr[i1] - minVal) / valRange) * availableHeight,
-                    h - padBottom - ((arr[i2] - minVal) / valRange) * availableHeight
-                ) - 22;
-
-                ctx.strokeStyle = step.type === 'swap' ? this.theme.swap : this.theme.compare;
-                ctx.lineWidth = 2;
-                ctx.setLineDash([3, 3]);
-                ctx.beginPath();
-                ctx.moveTo(x1, topY + 8);
-                ctx.quadraticCurveTo((x1 + x2) / 2, Math.max(10, topY - 20), x2, topY + 8);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-        }
-
-        // Draw Color Specifications Legend in the corner of the canvas
-        this._drawCanvasLegend(ctx, w, h);
-    }
-
-    _drawCanvasLegend(ctx, w, h) {
-        if (w < 260) return; // Too small for legend overlay
-
-        ctx.save();
-
-        if (w >= 450) {
-            // Full 4-specification legend for larger canvases
-            const legendW = 326;
-            const legendH = 28;
-            const legendX = w - legendW - 16;
-            const legendY = 12;
-
-            ctx.fillStyle = 'rgba(28, 51, 52, 0.94)';
-            ctx.strokeStyle = 'rgba(55, 110, 111, 0.5)';
-            ctx.lineWidth = 1;
-            this._drawRoundedRect(ctx, legendX, legendY, legendW, legendH, 14);
+            ctx.fillStyle = fillColor;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]) : ctx.rect(x, y, barWidth, barHeight);
             ctx.fill();
+
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = activeIndices.has(i) || sortedSet.has(i) ? 2 : 1;
             ctx.stroke();
 
-            ctx.font = '600 11px "JetBrains Mono", monospace';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
+            if (n <= 25) {
+                ctx.fillStyle = this.theme.valueText;
+                ctx.font = barWidth > 35 ? 'bold 12px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(val, x + barWidth / 2, y - 6);
+            }
 
-            const midY = legendY + legendH / 2;
-
-            // 1. Comparing (Amber / Gold)
-            let currX = legendX + 14;
-            ctx.fillStyle = '#F59E0B';
-            ctx.beginPath();
-            ctx.arc(currX, midY, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText('Compare', currX + 8, midY);
-
-            // 2. Swapping (Coral Red)
-            currX += 74;
-            ctx.fillStyle = '#FF4757';
-            ctx.beginPath();
-            ctx.arc(currX, midY, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText('Swap', currX + 8, midY);
-
-            // 3. Sorted (Emerald)
-            currX += 60;
-            ctx.fillStyle = '#2ED573';
-            ctx.beginPath();
-            ctx.arc(currX, midY, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText('Sorted', currX + 8, midY);
-
-            // 4. Default / Rest (Seafoam Sage Teal)
-            currX += 64;
-            ctx.fillStyle = '#376E6F';
-            ctx.beginPath();
-            ctx.arc(currX, midY, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#E5D7CA';
-            ctx.fillText('Unsorted', currX + 8, midY);
-        } else {
-            // Compact 3-dot legend for smaller comparison cards
-            const legendW = 216;
-            const legendH = 24;
-            const legendX = w - legendW - 10;
-            const legendY = 8;
-
-            ctx.fillStyle = 'rgba(28, 51, 52, 0.94)';
-            ctx.strokeStyle = 'rgba(218, 123, 147, 0.4)';
-            ctx.lineWidth = 1;
-            this._drawRoundedRect(ctx, legendX, legendY, legendW, legendH, 12);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.font = '600 10px "JetBrains Mono", monospace';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-
-            const midY = legendY + legendH / 2;
-
-            // 1. Compare
-            let currX = legendX + 10;
-            ctx.fillStyle = '#F59E0B';
-            ctx.beginPath();
-            ctx.arc(currX, midY, 4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText('Compare', currX + 6, midY);
-
-            // 2. Swap
-            currX += 66;
-            ctx.fillStyle = '#FF4757';
-            ctx.beginPath();
-            ctx.arc(currX, midY, 4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText('Swap', currX + 6, midY);
-
-            // 3. Sorted
-            currX += 56;
-            ctx.fillStyle = '#2ED573';
-            ctx.beginPath();
-            ctx.arc(currX, midY, 4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText('Sorted', currX + 6, midY);
+            if (n <= 30) {
+                ctx.fillStyle = '#9EABB4';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(i, x + barWidth / 2, h - 18);
+            }
         }
-
-        ctx.restore();
-    }
-
-    _drawRoundedRect(ctx, x, y, width, height, radius) {
-        ctx.beginPath();
-        ctx.moveTo(x + radius, y);
-        ctx.lineTo(x + width - radius, y);
-        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-        ctx.lineTo(x + width, y + height);
-        ctx.lineTo(x, y + height);
-        ctx.lineTo(x, y + radius);
-        ctx.quadraticCurveTo(x, y, x + radius, y);
-        ctx.closePath();
     }
 }

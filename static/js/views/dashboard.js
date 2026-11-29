@@ -1,5 +1,5 @@
 /**
- * AlgoVision - User & Guest Learning Dashboard View
+ * AlgoVision - User Learning Dashboard View
  * Displays verified learning metrics, real visualization history, bookmarks,
  * and curriculum completion percentages.
  */

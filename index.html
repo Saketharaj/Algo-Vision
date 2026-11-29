@@ -10,13 +10,13 @@
     <!-- Garnet is used as the primary typeface; install Garnet locally if it is not available on the system. -->
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="static/css/main.css?v=3.1">
-    <link rel="stylesheet" href="static/css/landing.css?v=3.1">
-    <link rel="stylesheet" href="static/css/workspace.css?v=3.1">
-    <link rel="stylesheet" href="static/css/compare.css?v=3.1">
-    <link rel="stylesheet" href="static/css/library.css?v=3.1">
-    <link rel="stylesheet" href="static/css/learn.css?v=3.1">
-    <link rel="stylesheet" href="static/css/dashboard.css?v=3.1">
+    <link rel="stylesheet" href="static/css/main.css?v=4.0">
+    <link rel="stylesheet" href="static/css/landing.css?v=4.0">
+    <link rel="stylesheet" href="static/css/workspace.css?v=4.0">
+    <link rel="stylesheet" href="static/css/compare.css?v=4.0">
+    <link rel="stylesheet" href="static/css/library.css?v=4.0">
+    <link rel="stylesheet" href="static/css/learn.css?v=4.0">
+    <link rel="stylesheet" href="static/css/dashboard.css?v=4.0">
 
     <!-- Refined Design System: Slate Blue Dominant, Deep Teal Structures, Burgundy Highlights & Rose Accents -->
     <style>
@@ -574,10 +574,16 @@
 
                 <div class="workspace-header-actions">
                     <div class="workspace-category-pills" id="workspace-category-pills">
-                        <button type="button" class="category-pill-btn active" data-cat="sorting">⇅ Sorting [Canvas]</button>
-                        <button type="button" class="category-pill-btn" data-cat="searching">🔍 Searching [Canvas]</button>
-                        <button type="button" class="category-pill-btn" data-cat="graph">🕸 Graph [D3.js + SVG]</button>
+                        <button type="button" class="category-pill-btn active" data-cat="sorting">⇅ Sorting</button>
+                        <button type="button" class="category-pill-btn" data-cat="searching">🔍 Searching</button>
+                        <button type="button" class="category-pill-btn" data-cat="graph">🕸 Graph</button>
                     </div>
+
+                    <div class="workspace-engine-switcher" id="workspace-engine-switcher">
+                        <button type="button" class="engine-switch-btn active" data-engine="svg" id="btn-engine-svg" title="D3.js v7 + Scalable Vector Graphics">🔮 D3.js + SVG</button>
+                        <button type="button" class="engine-switch-btn" data-engine="canvas" id="btn-engine-canvas" title="HTML5 Canvas 60 FPS Pixel Buffer">⚡ Canvas</button>
+                    </div>
+
                     <select class="form-select workspace-algo-select" id="workspace-algo-select"
                         aria-label="Select Algorithm"></select>
                 </div>
@@ -633,14 +639,19 @@
                         </div>
                     </div>
 
-                    <canvas id="workspace-sort-canvas"></canvas>
+                    <canvas id="workspace-sort-canvas" class="hidden"></canvas>
+                    <svg id="workspace-sort-svg" class="workspace-sort-svg"></svg>
+
                     <canvas id="workspace-search-canvas" class="hidden"></canvas>
+                    <svg id="workspace-search-svg" class="workspace-search-svg hidden"></svg>
+
                     <svg id="workspace-graph-svg" class="workspace-graph-svg hidden"></svg>
+                    <canvas id="workspace-graph-canvas" class="workspace-graph-canvas hidden"></canvas>
 
                     <!-- Live Engine Platform Indicator Badge -->
                     <div class="stage-engine-badge" id="stage-engine-badge">
-                        <span class="engine-badge-dot dot-canvas" id="engine-badge-dot"></span>
-                        <span id="stage-engine-text">⚡ Engine: HTML5 Canvas (60 FPS Pixel Buffer)</span>
+                        <span class="engine-badge-dot dot-d3" id="engine-badge-dot"></span>
+                        <span id="stage-engine-text">🔮 Engine: D3.js v7 & SVG Vector Mode</span>
                     </div>
 
                     <!-- Interactive D3 Zoom Controls Float for Graph Mode -->
@@ -741,6 +752,65 @@
                             <button class="primary-button btn-sm" id="btn-workspace-open-quiz">
                                 🎓 Test Knowledge (10 Questions)
                             </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time Algorithmic Complexity Calculation & Empirical Derivation Section -->
+            <div class="workspace-complexity-calc-card card" id="workspace-complexity-calc">
+                <div class="complexity-calc-header">
+                    <div class="complexity-calc-title-group">
+                        <span class="calc-icon-badge">🧮</span>
+                        <div>
+                            <h3 class="calc-title">Algorithmic Complexity Calculation & Derivation</h3>
+                            <p class="calc-subtitle">
+                                Step-by-step mathematical expansion and empirical validation of Big-O asymptotic bounds based on input size and executed operations.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="calc-header-pills">
+                        <span class="calc-pill pill-time" id="calc-pill-time">Time: O(N log N)</span>
+                        <span class="calc-pill pill-space" id="calc-pill-space">Space: O(log N)</span>
+                    </div>
+                </div>
+
+                <div class="complexity-calc-body">
+                    <div class="calc-steps-grid">
+                        <!-- Step 1: Input Parameters -->
+                        <div class="calc-step-card">
+                            <div class="step-card-num">Step 1</div>
+                            <h4 class="step-card-title">Input Parameters</h4>
+                            <div class="step-card-content" id="calc-step-params">
+                                Array Size: <strong>N = 10</strong> elements
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Mathematical Derivation -->
+                        <div class="calc-step-card">
+                            <div class="step-card-num">Step 2</div>
+                            <h4 class="step-card-title">Theoretical Bound Formula</h4>
+                            <div class="step-card-content font-mono" id="calc-step-formula">
+                                O(N log₂ N) = 10 × 3.32 = <strong>33.2</strong> ops
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Live Execution Metrics -->
+                        <div class="calc-step-card">
+                            <div class="step-card-num">Step 3</div>
+                            <h4 class="step-card-title">Recorded Execution Operations</h4>
+                            <div class="step-card-content" id="calc-step-metrics">
+                                Comparisons: <strong>0</strong> | Swaps: <strong>0</strong> | Total: <strong>0</strong>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Empirical Constant Factor & Analysis -->
+                        <div class="calc-step-card">
+                            <div class="step-card-num">Step 4</div>
+                            <h4 class="step-card-title">Empirical Ratio & Space Derivation</h4>
+                            <div class="step-card-content" id="calc-step-analysis">
+                                Empirical Ratio: <strong>0.00×</strong> | Auxiliary Space: <strong>O(log N)</strong>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1247,7 +1317,7 @@
                 <div class="dash-welcome-info">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <h2 class="dash-welcome-title" id="dash-welcome-title">Welcome</h2>
-                        <span class="status-pill badge-guest hidden" id="dash-user-badge"></span>
+                        <span class="status-pill badge-user hidden" id="dash-user-badge"></span>
                     </div>
                     <p class="text-secondary" style="font-size: 0.9rem;">
                         Real-time analytics and history tracked across your active session.
@@ -1474,12 +1544,12 @@
     </footer>
 
     <!-- Vendor Scripts -->
-    <script src="static/vendor/d3.min.js?v=3.1"></script>
-    <script src="static/vendor/chart.umd.js?v=3.1"></script>
-    <script src="static/vendor/lucide.min.js?v=3.1"></script>
+    <script src="static/vendor/d3.min.js?v=4.0"></script>
+    <script src="static/vendor/chart.umd.js?v=4.0"></script>
+    <script src="static/vendor/lucide.min.js?v=4.0"></script>
 
     <!-- Master Application Bundle -->
-    <script type="module" src="static/js/app.js?v=3.1"></script>
+    <script type="module" src="static/js/app.js?v=4.0"></script>
 </body>
 
 </html>

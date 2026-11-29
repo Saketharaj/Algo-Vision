@@ -39,8 +39,8 @@ export class AuthModal {
                 authBtn.classList.remove('btn-secondary');
             }
             if (userBadge) {
-                userBadge.textContent = 'Guest Mode';
-                userBadge.classList.remove('hidden');
+                userBadge.textContent = '';
+                userBadge.classList.add('hidden');
             }
         }
     }
