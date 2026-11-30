@@ -25,6 +25,9 @@ export class GraphVisualizer {
         this.nodeRadius = 22;
         this.onGraphModified = null;
         this.d3 = (typeof window !== 'undefined' && window.d3) ? window.d3 : null;
+        this.engine = 'svg'; // 'svg' (D3.js vector physics) or 'canvas' (HTML5 Canvas 60 FPS)
+        this.canvasElement = document.getElementById('workspace-graph-canvas');
+        this.ctx = this.canvasElement ? this.canvasElement.getContext('2d') : null;
 
         // Custom palette matching AlgoVision Design System
         this.theme = {
@@ -318,17 +321,44 @@ export class GraphVisualizer {
         if (this.onGraphModified) this.onGraphModified();
     }
 
+    setEngine(engine) {
+        this.engine = engine;
+        if (!this.canvasElement) {
+            this.canvasElement = document.getElementById('workspace-graph-canvas');
+            this.ctx = this.canvasElement ? this.canvasElement.getContext('2d') : null;
+        }
+        if (this.canvasElement) this.canvasElement.classList.toggle('hidden', engine !== 'canvas');
+        if (this.svgElement) this.svgElement.classList.toggle('hidden', engine !== 'svg');
+        this.resize();
+    }
+
     resize() {
-        if (!this.svgElement) return;
-        const rect = this.svgElement.getBoundingClientRect();
-        const w = rect.width > 0 ? rect.width : (this.svgElement.parentElement?.clientWidth || 800);
+        const parent = this.svgElement?.parentElement || this.canvasElement?.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = rect.width > 0 ? rect.width : (parent.clientWidth || 800);
         const h = rect.height > 0 ? rect.height : 420;
 
         this.width = Math.max(300, w);
         this.height = Math.max(200, h);
 
-        this.svgElement.setAttribute('width', '100%');
-        this.svgElement.setAttribute('height', '100%');
+        if (this.svgElement) {
+            this.svgElement.setAttribute('width', '100%');
+            this.svgElement.setAttribute('height', '100%');
+        }
+
+        if (!this.canvasElement) {
+            this.canvasElement = document.getElementById('workspace-graph-canvas');
+            this.ctx = this.canvasElement ? this.canvasElement.getContext('2d') : null;
+        }
+
+        if (this.canvasElement) {
+            this.canvasElement.width = this.width * dpr;
+            this.canvasElement.height = this.height * dpr;
+            this.ctx?.resetTransform?.();
+            this.ctx?.scale(dpr, dpr);
+        }
 
         if (this.emptyMsg) {
             this.emptyMsg.attr('x', this.width / 2).attr('y', this.height / 2);
@@ -510,6 +540,10 @@ export class GraphVisualizer {
 
     render(step = this.lastStep) {
         this.lastStep = step;
+        if (this.engine === 'canvas') {
+            this.renderCanvas(step);
+            return;
+        }
         const d3 = this.d3 || window.d3;
         if (!d3 || !this.svg) return;
 
@@ -799,6 +833,195 @@ export class GraphVisualizer {
                 distGroup.select('text.graph-dist-text').text(`f:${fVal}`);
             } else {
                 distGroup.style('display', 'none');
+            }
+        });
+    }
+
+    renderCanvas(step) {
+        if (!this.canvasElement) {
+            this.canvasElement = document.getElementById('workspace-graph-canvas');
+            this.ctx = this.canvasElement ? this.canvasElement.getContext('2d') : null;
+        }
+        if (!this.ctx || !this.canvasElement) return;
+
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Blueprint Background
+        ctx.fillStyle = this.theme.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(55, 110, 111, 0.12)';
+        ctx.lineWidth = 1;
+        const gridSize = 36;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += gridSize) {
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+        }
+        for (let y = 0; y <= h; y += gridSize) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        if (this.nodes.length === 0) {
+            ctx.fillStyle = this.theme.text;
+            ctx.font = '14px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Graph is empty. Use controls above to add nodes.', w / 2, h / 2);
+            return;
+        }
+
+        const nodeMap = new Map(this.nodes.map(n => [n.id, n]));
+        const activeNode = step?.activeNode;
+        const activeEdge = step?.activeEdge;
+        const visitedSet = new Set(step?.visitedNodes || []);
+        const finalPath = step?.finalPath || [];
+        const finalPathSet = new Set(finalPath);
+        const pathEdges = new Set();
+        for (let i = 0; i < finalPath.length - 1; i++) {
+            pathEdges.add(`${finalPath[i]}-${finalPath[i+1]}`);
+            pathEdges.add(`${finalPath[i+1]}-${finalPath[i]}`);
+        }
+
+        // 2. Edges
+        this.edges.forEach(edge => {
+            const u = nodeMap.get(edge.from);
+            const v = nodeMap.get(edge.to);
+            if (!u || !v) return;
+
+            const isPathEdge = pathEdges.has(`${edge.from}-${edge.to}`);
+            const isActiveEdge = activeEdge && (
+                (activeEdge.from === edge.from && activeEdge.to === edge.to) ||
+                (activeEdge.from === edge.to && activeEdge.to === edge.from)
+            );
+
+            ctx.beginPath();
+            ctx.moveTo(u.x, u.y);
+            ctx.lineTo(v.x, v.y);
+
+            if (isPathEdge) {
+                ctx.strokeStyle = this.theme.edgePath;
+                ctx.lineWidth = 4;
+            } else if (isActiveEdge) {
+                ctx.strokeStyle = this.theme.edgeActive;
+                ctx.lineWidth = 3.5;
+            } else {
+                ctx.strokeStyle = this.theme.edgeDefault;
+                ctx.lineWidth = 2;
+            }
+            ctx.stroke();
+
+            // Edge Weight Badge
+            const mx = (u.x + v.x) / 2;
+            const my = (u.y + v.y) / 2;
+            ctx.fillStyle = '#1C3334';
+            ctx.strokeStyle = '#376E6F';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(mx, my, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = this.theme.subText;
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(edge.weight || 1), mx, my);
+        });
+
+        // 3. Nodes
+        this.nodes.forEach(node => {
+            const isStart = node.id === this.startNodeId;
+            const isTarget = node.id === this.targetNodeId;
+            const isPath = finalPathSet.has(node.id);
+            const isActive = activeNode === node.id;
+            const isVisited = visitedSet.has(node.id);
+            const isSelected = node.id === this.selectedSourceNode;
+
+            // Outer ring
+            if (isStart) {
+                ctx.strokeStyle = this.theme.startRing;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, this.nodeRadius + 6, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (isTarget) {
+                ctx.strokeStyle = this.theme.targetRing;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, this.nodeRadius + 6, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            let fill = this.theme.nodeDefault;
+            let stroke = this.theme.nodeBorder;
+            let strokeWidth = 2;
+
+            if (isPath) {
+                fill = this.theme.nodePath;
+                stroke = this.theme.nodePathBorder;
+                strokeWidth = 3;
+            } else if (isActive) {
+                fill = this.theme.nodeActive;
+                stroke = this.theme.nodeActiveBorder;
+                strokeWidth = 3;
+            } else if (isVisited) {
+                fill = this.theme.nodeVisited;
+                stroke = this.theme.nodeVisitedBorder;
+                strokeWidth = 2.2;
+            } else if (isSelected) {
+                fill = this.theme.sourceSelect;
+                stroke = this.theme.sourceSelectBorder;
+                strokeWidth = 3;
+            }
+
+            ctx.fillStyle = fill;
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = strokeWidth;
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, this.nodeRadius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Label
+            ctx.fillStyle = this.theme.text;
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(node.label, node.x, node.y);
+
+            // Distance / Score Pill
+            let distText = null;
+            if (step && step.distances && step.distances[node.id] !== undefined) {
+                const dVal = step.distances[node.id] === Infinity ? '∞' : step.distances[node.id];
+                distText = `d:${dVal}`;
+            } else if (step && step.fScore && step.fScore[node.id] !== undefined) {
+                const fVal = step.fScore[node.id] === Infinity ? '∞' : step.fScore[node.id];
+                distText = `f:${fVal}`;
+            }
+
+            if (distText) {
+                ctx.fillStyle = '#1C3334';
+                ctx.strokeStyle = '#DA7B93';
+                ctx.lineWidth = 1;
+                const pillW = 34;
+                const pillH = 14;
+                const px = node.x - pillW / 2;
+                const py = node.y + this.nodeRadius + 3;
+                ctx.fillRect(px, py, pillW, pillH);
+                ctx.strokeRect(px, py, pillW, pillH);
+
+                ctx.fillStyle = '#DA7B93';
+                ctx.font = '9px monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(distText, node.x, py + pillH / 2);
             }
         });
     }

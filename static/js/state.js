@@ -28,67 +28,56 @@ class StateStore {
     }
 
     async init() {
-        // 1. Fetch Auth Status
+        // Fetch Auth, Catalog, Bookmarks, Progress, and History concurrently
         try {
-            const meRes = await ApiClient.getMe();
-            if (meRes && meRes.status === 'success') {
-                this.isAuthenticated = meRes.authenticated;
-                this.user = meRes.user || null;
-                this.guestId = meRes.guest_id;
-            }
-        } catch (e) {
-            console.warn('Backend auth unreachable, using local session');
-        }
+            const [meRes, algoRes, bmRes, progRes, histRes] = await Promise.allSettled([
+                ApiClient.getMe(),
+                ApiClient.getAlgorithms(),
+                ApiClient.getBookmarks(),
+                ApiClient.getProgress(),
+                ApiClient.getHistory()
+            ]);
 
-        // 2. Fetch Algorithms Catalog
-        try {
-            const algoRes = await ApiClient.getAlgorithms();
-            if (algoRes && algoRes.status === 'success') {
-                this.algorithms = algoRes.algorithms;
+            // 1. Process Auth
+            if (meRes.status === 'fulfilled' && meRes.value && meRes.value.status === 'success') {
+                this.isAuthenticated = meRes.value.authenticated;
+                this.user = meRes.value.user || null;
+                this.guestId = meRes.value.guest_id;
+            }
+
+            // 2. Process Algorithms Catalog
+            if (algoRes.status === 'fulfilled' && algoRes.value && algoRes.value.status === 'success') {
+                this.algorithms = algoRes.value.algorithms;
             } else {
                 this.algorithms = ALGORITHMS_DATA;
             }
-        } catch (e) {
-            this.algorithms = ALGORITHMS_DATA;
-        }
 
-        // 3. Fetch Bookmarks
-        try {
-            const bmRes = await ApiClient.getBookmarks();
-            if (bmRes && bmRes.status === 'success') {
-                this.bookmarks = new Set(bmRes.bookmarks.map(b => b.algorithm_id));
+            // 3. Process Bookmarks
+            if (bmRes.status === 'fulfilled' && bmRes.value && bmRes.value.status === 'success') {
+                this.bookmarks = new Set(bmRes.value.bookmarks.map(b => b.algorithm_id));
             } else {
                 const localBm = JSON.parse(localStorage.getItem('algovision_bookmarks') || '[]');
                 this.bookmarks = new Set(localBm);
             }
-        } catch (e) {
-            const localBm = JSON.parse(localStorage.getItem('algovision_bookmarks') || '[]');
-            this.bookmarks = new Set(localBm);
-        }
 
-        // 4. Fetch Progress
-        try {
-            const progRes = await ApiClient.getProgress();
-            if (progRes && progRes.status === 'success') {
-                this.progress = progRes.progress || {};
+            // 4. Process Progress
+            if (progRes.status === 'fulfilled' && progRes.value && progRes.value.status === 'success') {
+                this.progress = progRes.value.progress || {};
             } else {
                 this.progress = JSON.parse(localStorage.getItem('algovision_progress') || '{}');
             }
-        } catch (e) {
-            this.progress = JSON.parse(localStorage.getItem('algovision_progress') || '{}');
-        }
 
-        // 5. Fetch History & Stats
-        try {
-            const histRes = await ApiClient.getHistory();
-            if (histRes && histRes.status === 'success') {
-                this.history = histRes.history || [];
-                this.stats = histRes.stats || this.stats;
+            // 5. Process History & Stats
+            if (histRes.status === 'fulfilled' && histRes.value && histRes.value.status === 'success') {
+                this.history = histRes.value.history || [];
+                this.stats = histRes.value.stats || this.stats;
             } else {
                 this.history = JSON.parse(localStorage.getItem('algovision_history') || '[]');
                 this.calculateLocalStats();
             }
         } catch (e) {
+            console.warn('State init using fallback defaults:', e);
+            this.algorithms = ALGORITHMS_DATA;
             this.history = JSON.parse(localStorage.getItem('algovision_history') || '[]');
             this.calculateLocalStats();
         }

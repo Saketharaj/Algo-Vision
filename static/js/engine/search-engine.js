@@ -10,7 +10,11 @@ export class SearchVisualizer {
         this.ctx = canvasElement ? canvasElement.getContext('2d') : null;
         this.svgElement = svgElement || canvasElement?.parentElement?.querySelector('svg.workspace-search-svg');
         this.d3 = (typeof window !== 'undefined' && window.d3) ? window.d3 : null;
-        this.engine = 'svg'; // 'svg' (D3.js Vector) or 'canvas' (Pixel Buffer)
+        // Default to SVG if available, otherwise seamlessly fall back to Canvas
+        this.engine = (this.svgElement && this.d3) ? 'svg' : 'canvas';
+
+        if (this.canvas) this.canvas.classList.toggle('hidden', this.engine !== 'canvas');
+        if (this.svgElement) this.svgElement.classList.toggle('hidden', this.engine !== 'svg');
 
         this.lastStep = null;
         this.width = 800;
@@ -41,9 +45,12 @@ export class SearchVisualizer {
     }
 
     setEngine(engine) {
+        if (engine === 'svg' && (!this.svgElement || !this.d3)) {
+            engine = 'canvas';
+        }
         this.engine = engine;
-        if (this.canvas) this.canvas.classList.toggle('hidden', engine !== 'canvas');
-        if (this.svgElement) this.svgElement.classList.toggle('hidden', engine !== 'svg');
+        if (this.canvas) this.canvas.classList.toggle('hidden', this.engine !== 'canvas');
+        if (this.svgElement) this.svgElement.classList.toggle('hidden', this.engine !== 'svg');
         this.resize();
     }
 
@@ -111,7 +118,7 @@ export class SearchVisualizer {
 
     render(step) {
         this.lastStep = step;
-        if (this.engine === 'svg') {
+        if (this.engine === 'svg' && this.svgElement && this.d3) {
             this.renderSVG(step);
         } else {
             this.renderCanvas(step);

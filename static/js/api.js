@@ -9,9 +9,12 @@ export const ApiClient = {
             const res = await fetch(endpoint, {
                 headers: { 'Accept': 'application/json' }
             });
+            if (!res.ok) {
+                return { status: 'error', code: res.status, message: `HTTP ${res.status}` };
+            }
             return await res.json();
         } catch (err) {
-            console.error(`API GET error on ${endpoint}:`, err);
+            console.warn(`API GET unreachable on ${endpoint}:`, err.message);
             return { status: 'error', message: err.message };
         }
     },

@@ -29,6 +29,7 @@ export class LandingView {
         if (!canvas) return;
 
         this.previewVisualizer = new SortVisualizer(canvas);
+        this.previewVisualizer.setEngine('canvas');
 
         const runPreview = () => {
             const sample = [35, 12, 68, 24, 85, 42, 19, 53, 91, 15, 77, 30, 62, 48];

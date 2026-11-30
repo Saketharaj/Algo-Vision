@@ -14,11 +14,8 @@ import { LearnView } from './views/learn.js';
 import { DashboardView } from './views/dashboard.js';
 import { AuthModal } from './views/auth-modal.js';
 
-document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Initialize State
-    await State.init();
-
-    // 2. Initialize Views
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Initialize Views
     const landingView = new LandingView();
     const workspaceView = new WorkspaceView();
     const compareView = new CompareView();
@@ -54,11 +51,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 
-    // 6. Start routing
+    // 5. Start routing immediately
     router.init();
 
-    // 7. Render Lucide icons if loaded
+    // 6. Render Lucide icons if loaded
     if (typeof lucide !== 'undefined' && lucide.createIcons) {
         lucide.createIcons();
     }
+
+    // 7. Initialize State asynchronously in background
+    State.init().catch(err => {
+        console.warn('State background init notice:', err);
+    });
 });
