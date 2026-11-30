@@ -233,6 +233,7 @@ export class WorkspaceView {
                 this.graphVisualizer?.resize();
                 const step = this.playback.getCurrentStep();
                 if (step) this.graphVisualizer?.render(step);
+                else this.graphVisualizer?.render();
             }
         }, 50);
 
