@@ -28,7 +28,6 @@ export class WorkspaceView {
         this.searchTarget = 42;
         this.currentSpeedMs = 850;
         this.activeVisualizerType = 'sorting'; // 'sorting', 'searching', 'graph'
-        this.activeEngine = 'svg'; // 'svg' (D3.js Vector) or 'canvas' (60 FPS)
 
         // 10-Question Quiz State
         this.currentQuizAlgoId = null;
@@ -57,18 +56,16 @@ export class WorkspaceView {
     }
 
     setupDOM() {
-        // Initialize Visualizers with dual SVG + Canvas support
+        // Initialize Visualizers: Canvas for Sorting & Searching, D3.js SVG for Graphs
         const sortCanvas = document.getElementById('workspace-sort-canvas');
-        const sortSvg = document.getElementById('workspace-sort-svg');
-        if (sortCanvas || sortSvg) this.sortVisualizer = new SortVisualizer(sortCanvas, sortSvg);
+        if (sortCanvas) this.sortVisualizer = new SortVisualizer(sortCanvas);
 
         const searchCanvas = document.getElementById('workspace-search-canvas');
-        const searchSvg = document.getElementById('workspace-search-svg');
-        if (searchCanvas || searchSvg) this.searchVisualizer = new SearchVisualizer(searchCanvas, searchSvg);
+        if (searchCanvas) this.searchVisualizer = new SearchVisualizer(searchCanvas);
 
-        const graphContainer = document.getElementById('workspace-graph-svg') || document.getElementById('workspace-graph-canvas');
-        if (graphContainer) {
-            this.graphVisualizer = new GraphVisualizer(graphContainer);
+        const graphSvg = document.getElementById('workspace-graph-svg');
+        if (graphSvg) {
+            this.graphVisualizer = new GraphVisualizer(graphSvg);
             this.graphVisualizer.onGraphModified = () => {
                 if (this.activeVisualizerType === 'graph') {
                     this.prepareAndLoadSteps();
@@ -76,8 +73,8 @@ export class WorkspaceView {
             };
         }
 
-        // Apply initial engine
-        this.applyEngine(this.activeEngine);
+        // Apply initial visualizer view
+        this.switchVisualizerType(this.activeVisualizerType);
 
         // Setup Playback Callbacks
         this.playback.onStepChange = (step, index, total) => this.onStepUpdate(step, index, total);
@@ -88,30 +85,30 @@ export class WorkspaceView {
         this.populateAlgoSelect();
     }
 
-    applyEngine(engine) {
-        this.activeEngine = engine;
-        document.querySelectorAll('.engine-switch-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-engine') === engine);
-        });
+    updateEngineBadge(category = this.activeVisualizerType) {
+        const stageEngineText = document.getElementById('stage-engine-text');
+        const stageEngineDot = document.getElementById('engine-badge-dot');
+        const headerEngineText = document.getElementById('header-engine-text');
+        const headerEngineDot = document.getElementById('header-engine-dot');
 
-        this.sortVisualizer?.setEngine(engine);
-        this.searchVisualizer?.setEngine(engine);
-        this.graphVisualizer?.setEngine(engine);
-
-        this.switchVisualizerType(this.activeVisualizerType);
-        this.updateEngineBadge();
-    }
-
-    updateEngineBadge() {
-        const engineText = document.getElementById('stage-engine-text');
-        const engineDot = document.getElementById('engine-badge-dot');
-        const catName = this.activeVisualizerType.toUpperCase();
-        if (this.activeEngine === 'svg') {
-            if (engineText) engineText.textContent = `🔮 Engine: D3.js v7 & SVG Vector Mode (${catName})`;
-            if (engineDot) engineDot.className = 'engine-badge-dot dot-d3';
+        if (category === 'graph') {
+            const label = '🔮 D3.js v7 & SVG Interactive Vector';
+            if (stageEngineText) stageEngineText.textContent = `🔮 Engine: D3.js v7 & SVG Vector (GRAPH NETWORKS)`;
+            if (stageEngineDot) stageEngineDot.className = 'engine-badge-dot dot-d3';
+            if (headerEngineText) headerEngineText.textContent = label;
+            if (headerEngineDot) headerEngineDot.className = 'engine-pill-dot dot-d3';
+        } else if (category === 'searching') {
+            const label = '⚡ HTML5 Canvas Search Engine';
+            if (stageEngineText) stageEngineText.textContent = `⚡ Engine: HTML5 Canvas 60 FPS (SEARCHING)`;
+            if (stageEngineDot) stageEngineDot.className = 'engine-badge-dot dot-canvas';
+            if (headerEngineText) headerEngineText.textContent = label;
+            if (headerEngineDot) headerEngineDot.className = 'engine-pill-dot dot-canvas';
         } else {
-            if (engineText) engineText.textContent = `⚡ Engine: HTML5 Canvas 60 FPS (${catName})`;
-            if (engineDot) engineDot.className = 'engine-badge-dot dot-canvas';
+            const label = '⚡ HTML5 Canvas 60 FPS';
+            if (stageEngineText) stageEngineText.textContent = `⚡ Engine: HTML5 Canvas 60 FPS (SORTING)`;
+            if (stageEngineDot) stageEngineDot.className = 'engine-badge-dot dot-canvas';
+            if (headerEngineText) headerEngineText.textContent = label;
+            if (headerEngineDot) headerEngineDot.className = 'engine-pill-dot dot-canvas';
         }
     }
 
@@ -192,32 +189,22 @@ export class WorkspaceView {
 
     switchVisualizerType(category) {
         const sortCanvas = document.getElementById('workspace-sort-canvas');
-        const sortSvg = document.getElementById('workspace-sort-svg');
         const searchCanvas = document.getElementById('workspace-search-canvas');
-        const searchSvg = document.getElementById('workspace-search-svg');
         const graphSvg = document.getElementById('workspace-graph-svg');
-        const graphCanvas = document.getElementById('workspace-graph-canvas');
+
+        if (sortCanvas) sortCanvas.classList.toggle('hidden', category !== 'sorting');
+        if (searchCanvas) searchCanvas.classList.toggle('hidden', category !== 'searching');
+        if (graphSvg) graphSvg.classList.toggle('hidden', category !== 'graph');
 
         const arrayControls = document.getElementById('controls-array-group');
         const graphControls = document.getElementById('controls-graph-group');
         const userInputSection = document.getElementById('workspace-user-input-section');
         const searchTargetBox = document.getElementById('inline-search-target-box');
 
-        const isSVG = this.activeEngine === 'svg';
-
-        if (sortCanvas) sortCanvas.classList.toggle('hidden', category !== 'sorting' || isSVG);
-        if (sortSvg) sortSvg.classList.toggle('hidden', category !== 'sorting' || !isSVG);
-
-        if (searchCanvas) searchCanvas.classList.toggle('hidden', category !== 'searching' || isSVG);
-        if (searchSvg) searchSvg.classList.toggle('hidden', category !== 'searching' || !isSVG);
-
-        if (graphSvg) graphSvg.classList.toggle('hidden', category !== 'graph' || !isSVG);
-        if (graphCanvas) graphCanvas.classList.toggle('hidden', category !== 'graph' || isSVG);
-
-        arrayControls.classList.toggle('hidden', category === 'graph');
-        graphControls.classList.toggle('hidden', category !== 'graph');
-        userInputSection.classList.toggle('hidden', category === 'graph');
-        searchTargetBox.classList.toggle('hidden', category !== 'searching');
+        arrayControls?.classList.toggle('hidden', category === 'graph');
+        graphControls?.classList.toggle('hidden', category !== 'graph');
+        userInputSection?.classList.toggle('hidden', category === 'graph');
+        searchTargetBox?.classList.toggle('hidden', category !== 'searching');
 
         // Update category pill active states
         document.querySelectorAll('.category-pill-btn').forEach(btn => {
@@ -227,16 +214,26 @@ export class WorkspaceView {
         // Update zoom controls for graph mode
         const zoomControls = document.getElementById('graph-zoom-controls');
         if (zoomControls) {
-            zoomControls.classList.toggle('hidden', category !== 'graph' || !isSVG);
+            zoomControls.classList.toggle('hidden', category !== 'graph');
         }
 
-        this.updateEngineBadge();
+        this.updateEngineBadge(category);
 
-        // Resize the active visualizer
+        // Resize and render active visualizer
         setTimeout(() => {
-            if (category === 'sorting') this.sortVisualizer?.resize();
-            else if (category === 'searching') this.searchVisualizer?.resize();
-            else if (category === 'graph') this.graphVisualizer?.resize();
+            if (category === 'sorting') {
+                this.sortVisualizer?.resize();
+                const step = this.playback.getCurrentStep();
+                if (step) this.sortVisualizer?.render(step);
+            } else if (category === 'searching') {
+                this.searchVisualizer?.resize();
+                const step = this.playback.getCurrentStep();
+                if (step) this.searchVisualizer?.render(step);
+            } else if (category === 'graph') {
+                this.graphVisualizer?.resize();
+                const step = this.playback.getCurrentStep();
+                if (step) this.graphVisualizer?.render(step);
+            }
         }, 50);
 
         this.updateCornerLegend(category);
@@ -330,10 +327,13 @@ export class WorkspaceView {
             else if (algo.id === 'jump-search') steps = SearchingGenerators.jumpSearch(this.currentArray, this.searchTarget);
             else if (algo.id === 'interpolation-search') steps = SearchingGenerators.interpolationSearch(this.currentArray, this.searchTarget);
         } else if (algo.category === 'graph') {
-            const nodes = this.graphVisualizer.nodes;
-            const edges = this.graphVisualizer.edges;
-            const start = this.graphVisualizer.startNodeId || nodes[0]?.id;
-            const target = this.graphVisualizer.targetNodeId || nodes[nodes.length - 1]?.id;
+            if (!this.graphVisualizer || !this.graphVisualizer.nodes || this.graphVisualizer.nodes.length === 0) {
+                this.graphVisualizer?.loadPreset('network');
+            }
+            const nodes = this.graphVisualizer?.nodes || [];
+            const edges = this.graphVisualizer?.edges || [];
+            const start = this.graphVisualizer?.startNodeId || nodes[0]?.id || 'A';
+            const target = this.graphVisualizer?.targetNodeId || nodes[nodes.length - 1]?.id || 'F';
 
             if (algo.id === 'bfs') steps = GraphGenerators.bfs(nodes, edges, start, target);
             else if (algo.id === 'dfs') steps = GraphGenerators.dfs(nodes, edges, start, target);
@@ -916,14 +916,6 @@ export class WorkspaceView {
         document.getElementById('btn-zoom-in')?.addEventListener('click', () => this.graphVisualizer?.zoomIn());
         document.getElementById('btn-zoom-out')?.addEventListener('click', () => this.graphVisualizer?.zoomOut());
         document.getElementById('btn-zoom-reset')?.addEventListener('click', () => this.graphVisualizer?.resetZoom());
-
-        // Engine Switcher (D3.js + SVG vs Canvas)
-        document.querySelectorAll('.engine-switch-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const eng = btn.getAttribute('data-engine');
-                this.applyEngine(eng);
-            });
-        });
 
         // 10-Question Quiz Modal Controls
         document.getElementById('btn-workspace-open-quiz')?.addEventListener('click', () => {

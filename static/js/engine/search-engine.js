@@ -10,11 +10,11 @@ export class SearchVisualizer {
         this.ctx = canvasElement ? canvasElement.getContext('2d') : null;
         this.svgElement = svgElement || canvasElement?.parentElement?.querySelector('svg.workspace-search-svg');
         this.d3 = (typeof window !== 'undefined' && window.d3) ? window.d3 : null;
-        // Default to SVG if available, otherwise seamlessly fall back to Canvas
-        this.engine = (this.svgElement && this.d3) ? 'svg' : 'canvas';
+        // Searching visualizer uses HTML5 Canvas
+        this.engine = 'canvas';
 
-        if (this.canvas) this.canvas.classList.toggle('hidden', this.engine !== 'canvas');
-        if (this.svgElement) this.svgElement.classList.toggle('hidden', this.engine !== 'svg');
+        if (this.canvas) this.canvas.classList.remove('hidden');
+        if (this.svgElement) this.svgElement.classList.add('hidden');
 
         this.lastStep = null;
         this.width = 800;

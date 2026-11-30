@@ -579,9 +579,9 @@
                         <button type="button" class="category-pill-btn" data-cat="graph">🕸 Graph</button>
                     </div>
 
-                    <div class="workspace-engine-switcher" id="workspace-engine-switcher">
-                        <button type="button" class="engine-switch-btn active" data-engine="svg" id="btn-engine-svg" title="D3.js v7 + Scalable Vector Graphics">🔮 D3.js + SVG</button>
-                        <button type="button" class="engine-switch-btn" data-engine="canvas" id="btn-engine-canvas" title="HTML5 Canvas 60 FPS Pixel Buffer">⚡ Canvas</button>
+                    <div class="workspace-engine-pill" id="workspace-engine-pill" title="Visualization Engine">
+                        <span class="engine-pill-dot dot-canvas" id="header-engine-dot"></span>
+                        <span class="engine-pill-text font-mono" id="header-engine-text">⚡ Canvas 60 FPS</span>
                     </div>
 
                     <select class="form-select workspace-algo-select" id="workspace-algo-select"
@@ -639,19 +639,15 @@
                         </div>
                     </div>
 
-                    <canvas id="workspace-sort-canvas" class="hidden"></canvas>
-                    <svg id="workspace-sort-svg" class="workspace-sort-svg"></svg>
-
-                    <canvas id="workspace-search-canvas" class="hidden"></canvas>
-                    <svg id="workspace-search-svg" class="workspace-search-svg hidden"></svg>
-
+                    <!-- Visualizer Layers: Canvas for Sorting & Searching, D3.js SVG for Graphs -->
+                    <canvas id="workspace-sort-canvas" class="workspace-stage-canvas"></canvas>
+                    <canvas id="workspace-search-canvas" class="workspace-stage-canvas hidden"></canvas>
                     <svg id="workspace-graph-svg" class="workspace-graph-svg hidden"></svg>
-                    <canvas id="workspace-graph-canvas" class="workspace-graph-canvas hidden"></canvas>
 
                     <!-- Live Engine Platform Indicator Badge -->
                     <div class="stage-engine-badge" id="stage-engine-badge">
-                        <span class="engine-badge-dot dot-d3" id="engine-badge-dot"></span>
-                        <span id="stage-engine-text">🔮 Engine: D3.js v7 & SVG Vector Mode</span>
+                        <span class="engine-badge-dot dot-canvas" id="engine-badge-dot"></span>
+                        <span id="stage-engine-text">⚡ Engine: HTML5 Canvas 60 FPS (SORTING)</span>
                     </div>
 
                     <!-- Interactive D3 Zoom Controls Float for Graph Mode -->
